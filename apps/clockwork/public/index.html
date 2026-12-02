@@ -521,14 +521,22 @@
     <div id="crib" hidden>
       <h2>Handling</h2>
       <ol>
-        <li>First spectator calls a <b>4-digit number</b>. Type it, press <b>+</b>.</li>
-        <li>Second spectator calls another. Type it, press <b>=</b>. Say the sum aloud.</li>
+        <li>First spectator: their <b>PIN</b>. Type it, press <b>+</b>. The phone keeps it.</li>
+        <li>
+          Second spectator: a <b>date of birth, month and day only</b> — 5 March is 305, 28 October
+          1028. Type it, press <b>+</b>.
+        </li>
+        <li>
+          Two or three more people call <i>any number</i>. Type each, <b>+</b> between them,
+          <b>=</b>
+          on the last. Say the total aloud.
+        </li>
         <li>
           <b>Press and hold ×</b> for half a second. The key turns white — that is your
           confirmation. A normal tap of × just multiplies.
         </li>
         <li>
-          Phone face down. Third spectator taps, <i>as many times as she likes</i>. Take it back,
+          Phone face down. Next spectator taps, <i>as many times as she likes</i>. Take it back,
           <b>press and hold anywhere</b> to release the keypad.
         </li>
         <li>
@@ -537,24 +545,32 @@
         </li>
         <li>
           <b>Press and hold +</b> for half a second; it turns white the same way. Phone face down,
-          <i>fourth spectator</i> taps.
+          last spectator taps.
         </li>
         <li>
           Take it back, <b>press and hold</b> to release, then <b>=</b>. That is the date and the
-          time — <b>the minute about to arrive</b>, not the one showing. Read it out, let them get
-          there, and the clock catches up while you do.
+          time — <b>the minute about to arrive</b>, not the one showing.
+        </li>
+        <li>
+          <b>The kicker:</b> hold the clock icon, top left. It shows the first spectator's
+          <b>PIN</b>. Reveal it — the phone remembered what nobody saw you keep.
         </li>
       </ol>
       <p>
-        <b>Any two numbers work.</b> Both blind numbers are worked out from whatever they call out,
-        so there is no size to judge and nothing to go wrong — unlike a routine where the room
-        supplies the multiply, this cannot overshoot the clock in any month.
+        <b>The opening must stay under the clock.</b> A PIN, a month-and-day date and ordinary
+        numbers add to a few tens of thousands — far under the time, so the × always lights. The one
+        thing that overshoots is a date of birth <i>with the year</i>: eight digits is already past
+        the clock. Keep the date to month and day. If × will not go white, the opening was too big:
+        the readout says so.
       </p>
       <p>
         Turn the phone sideways for the reveal — the full number and the whole sum sit at readable
         size in landscape. Rotating changes nothing about the arithmetic and is safe at any point.
       </p>
-      <p>Hold the clock icon, top left, for the rehearsal readout. Tap anywhere to close this.</p>
+      <p>
+        Hold the clock icon, top left, for the readout: the PIN, and the forced taps while they are
+        live. Tap anywhere to close this.
+      </p>
       <!--
         Which build is actually on the phone.
 
@@ -562,7 +578,7 @@
         being a judgement call about what the screen looks like. Bump it with any
         change worth shipping, alongside CACHE in sw.js.
       -->
-      <p id="build">Build 9 · 5 Nov</p>
+      <p id="build">Build 10 · 2 Dec</p>
     </div>
 
     <script>
@@ -693,6 +709,18 @@
       /** Which operator key is lit: '×' for the multiplier, '+' for the addend. */
       let armedKey = null;
       let showRehearsal = false;
+      /**
+       * The first number entered — the spectator's PIN — kept for the kicker.
+       *
+       * Captured when the first operator is pressed, and held through the whole
+       * routine: `=` clears the working tokens but not this, so after the date
+       * and time have landed you can still reveal the PIN nobody saw you keep.
+       * Only AC forgets it. It is a string, so it reads back exactly as it was
+       * typed, with no thousands separators that a PIN never has.
+       */
+      let pin = null;
+      /** The forced-tap crib, or an overshoot note — shown in the clock readout. */
+      let cribLine = '';
 
       const format = (value) => {
         if (!Number.isFinite(value)) return 'Error';
@@ -739,7 +767,24 @@
           button.classList.toggle('armed', armed && button.dataset.key === armedKey);
         }
 
+        rehearsalEl.textContent = readout();
         rehearsalEl.hidden = !showRehearsal;
+      }
+
+      /**
+       * What the clock readout says when you hold the clock.
+       *
+       * The kept PIN, and the forced-tap crib while one is live. Both are the
+       * performer's and sit behind the same deliberate hold; either may be
+       * absent — before a PIN is entered, or once the taps are done and the only
+       * thing left to reveal is the PIN — so the line is built from whichever is
+       * present rather than assuming both.
+       */
+      function readout() {
+        const parts = [];
+        if (pin !== null) parts.push(`PIN ${pin}`);
+        if (cribLine) parts.push(cribLine);
+        return parts.join('   ·   ');
       }
 
       /** Evaluates the token list, multiplication and division first. */
@@ -772,6 +817,9 @@
       }
 
       function operator(symbol) {
+        // The first number of the routine is the PIN. Keep it, once, as the text
+        // on screen, before it is folded into the running total and lost.
+        if (tokens.length === 0 && pin === null) pin = entry;
         tokens.push(Number(entry), symbol);
         entry = String(Number(entry));
         settled = true;
@@ -795,6 +843,9 @@
         tokens = [];
         entry = '0';
         settled = false;
+        // AC is the one thing that forgets the PIN — a fresh start, nothing kept.
+        pin = null;
+        cribLine = '';
         disarm();
         render();
       }
@@ -826,7 +877,7 @@
         armed = true;
         armedKey = key;
         blindEl.hidden = false;
-        rehearsalEl.textContent = `${crib}  ·  ${blindDigits.length} taps`;
+        cribLine = `${crib}  ·  ${blindDigits.length} taps`;
         render();
       }
 
@@ -851,8 +902,18 @@
          * anyway, and the expression on screen is exactly what gets evaluated.
          */
         const sum = evaluate(tokens.slice(0, -1));
-        const answer = solve(sum, stamp());
-        if (answer === null) return;
+        const target = stamp();
+        const answer = solve(sum, target);
+        if (answer === null) {
+          // The opening ran past the clock, so no multiplier lands on it. The
+          // key stays dark rather than lighting, and the readout says why — the
+          // one way a longer opening (a PIN, a date, a fistful of randoms) can
+          // fail is simply adding up to more than the time. Keep the numbers,
+          // or the date, month-and-day: the opening has to stay under the clock.
+          cribLine = sum > target ? `${sum} is past ${target} — opening too big` : '';
+          render();
+          return;
+        }
 
         tokens = [sum, '×'];
         entry = String(sum);
@@ -898,6 +959,9 @@
         blindDigits = [];
         armed = false;
         armedKey = null;
+        // The crib is spent once the taps are done; clearing it leaves the clock
+        // readout showing just the PIN, which is all the kicker needs.
+        cribLine = '';
         blindEl.hidden = true;
         render();
       }
@@ -1064,7 +1128,8 @@
         document.getElementById('keys').addEventListener(done, () => window.clearTimeout(armTimer));
       }
 
-      // Rehearsal: press and hold the clock. Shows what she is about to tap, so
+      // Press and hold the clock. It shows the kept PIN and, while taps are
+      // live, what she is about to tap — the first for the kicker, the second so
       // you can check the arithmetic before you ever do this in front of anyone.
       let holdTimer = 0;
       const history = document.getElementById('history');

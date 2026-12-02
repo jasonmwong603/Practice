@@ -4,16 +4,18 @@ _An app in [KeyDate Magic](../../README.md). Served at `/calc`; only `public/` i
 
 A phone calculator that is a real calculator, and once per performance is not.
 
-Four spectators, and nothing is forced. Two call out free numbers and you add
-them. A third taps a screen she cannot see, and the product goes up on the
-display for the room to look at. A fourth taps, and the total is today's date
-and the time on the clock — with every calculator in the room agreeing, because
-the arithmetic is genuine throughout.
+One spectator enters their **PIN**. Another adds a **date of birth**. A few more
+throw in numbers. You multiply, somebody taps a screen she cannot see, you add,
+and the total is today's date and the time on the clock — every calculator in
+the room agreeing, because the arithmetic is genuine throughout. Then the
+kicker: the phone quietly kept the first spectator's PIN the whole time, and you
+read it back.
 
 ```
-4827 + 3915 = 8742              the first two, said aloud
-8742 × 1175 = 10,271,850        the third, and a real product to show
-10,271,850 + 9,184 = 10281034   the fourth  →  10/28, 10:34
+4729 + 305 + 2345 + 1265 = 8,742   PIN, a birthday, a couple of free numbers
+8,742 × 1,373 = 12,002,766         the blind multiplier, a real product to show
+12,002,766 + ... = 12020221        the blind addend  →  12/02, 02:21
+                                    …and, later: "your PIN was 4729."
 ```
 
 ## Installing it on the phone
@@ -55,32 +57,52 @@ with `CALCULATOR_SLUG` on the host; set it empty to stop serving it.
 
 ## The handling
 
-1. **First spectator** calls a 4-digit number. Type it. Press `+`.
-2. **Second spectator** calls another. Type it. Press `=`.
-   The sum is on screen — say it aloud, it is the number the room will work from.
-3. **Press and hold `×`** for half a second. The key turns white: that is your
+1. **First spectator: their PIN.** Type it, press `+`. Enter it _first_, always —
+   the phone keeps the first number it is given, and that is the one you reveal at
+   the end. If they unlock with a pattern, a word, or Face ID, have them make one
+   up; the trick does not care whether it is their real PIN, only that it is the
+   first thing typed.
+2. **Second spectator: a date of birth, month and day only.** 5 March is `305`,
+   28 October `1028`. Type it, press `+`.
+3. **Two or three more people** call out any number. Type each, `+` between them,
+   `=` on the last. Say the total aloud.
+4. **Press and hold `×`** for half a second. The key turns white: that is your
    confirmation. A normal tap of `×` multiplies as usual and arms nothing.
-4. **Turn the phone face down.** Third spectator taps the screen. _"As many times
-   as you like"_ — and mean it. Too many are swallowed; too few are finished for
-   her the moment you take the phone back. You never have to count.
-5. **Take the phone back and press and hold anywhere** for half a second to
-   release the keypad. Her number is on the display — show it to her, show it to
-   the room.
-6. **Press `=`.** A genuine seven- or eight-figure product. Let it sit there.
-   This is the middle of the routine and it is doing real work: the room has a
-   number to look at that plainly came from her taps, and nothing has happened
-   yet that could be the trick.
-7. **Press and hold `+`** for half a second. It turns white the same way, and a
-   normal tap of `+` still just adds.
-8. **Phone face down again**, a _fourth_ spectator this time, same instruction.
-9. **Take it back, press and hold to release, then `=`.** Read the number out
-   and let them get there — see below, it is the minute about to arrive.
-10. **Turn the phone sideways** if you want the reveal bigger. The keypad
-    rearranges the way the system one does, and the answer and the sum above it
-    each sit on one comfortable line.
+5. **Turn the phone face down.** The next spectator taps the screen. _"As many
+   times as you like"_ — and mean it. Too many are swallowed; too few are finished
+   for her the moment you take the phone back. You never have to count.
+6. **Take the phone back and press and hold anywhere** to release the keypad. Her
+   number is on the display — show it to her, show it to the room.
+7. **Press `=`.** A genuine seven- or eight-figure product. Let it sit there: the
+   room has a number that plainly came from her taps, and nothing has happened yet
+   that could be the trick.
+8. **Press and hold `+`** for half a second. It turns white the same way.
+9. **Phone face down again**, the last spectator taps.
+10. **Take it back, press and hold to release, then `=`.** The date and the time —
+    the minute about to arrive.
+11. **The kicker.** Press and hold the **clock icon, top left**. The readout shows
+    the first spectator's PIN, kept quietly through the whole routine. Reveal it.
 
 The screen reads the date and time, and the closing sum is above it for anyone
 who wants to check.
+
+### The PIN, kept
+
+The first number entered is lifted the instant you press the first `+`, and held
+until you press `AC`. It survives the `=` that clears the working total and both
+reveals, so long after the display has moved on you can still recover it. Hold
+the clock icon and the readout shows `PIN 4729`, exactly as it was typed — no
+thousands separators, because a PIN does not have them.
+
+It is a string, so it reads back as entered, with one caveat the calculator
+disguise forces: a calculator cannot display a leading zero, so a PIN of `0429`
+shows and is kept as `429`. Have them use a PIN that does not start with zero, or
+simply read back the three digits — the effect is the same.
+
+Why the clock icon: it is already the performer's secret readout (it shows the
+forced taps during the blind phase and nothing by default), it is behind a
+deliberate hold so nothing surfaces by accident, and it is the one place an
+audience would never think to look on a calculator.
 
 ### The failsafe
 
@@ -125,6 +147,25 @@ keeps the only variable where it can be controlled.
 
 The cost is a second blind number, which is a second spectator tapping — four taps each
 rather than seven once. That is usually the better beat anyway.
+
+### The one thing the opening must do
+
+The two blind numbers are unconstrained, but the **opening sum is not**: the multiplier
+is how many whole sums fit inside the clock, so if the opening already adds up to more
+than the clock, there is no whole multiplier and the `×` will not arm. You will see it —
+the key stays dark instead of going white, and the clock readout says the total is past
+the time.
+
+In practice this never bites, because the opening is small by construction. A four-digit
+PIN, a month-and-day date of birth, and three four-digit free numbers, all at their
+largest, come to `41,227` — and the smallest clock of the year, the first minute of
+January, is `1,010,001`. The opening cannot reach it. `check.mjs` proves this by ceiling
+rather than by sampling, which is the difference between "has not overshot yet" and
+"cannot".
+
+The one way to break it is a **full date of birth with the year**: eight digits is
+`~12 million`, past the clock on its own. That is why the date is month-and-day only. Keep
+the free numbers ordinary — four digits or so — and there is nothing to watch.
 
 ### Why the second half is `+` and not another `×`
 
@@ -201,11 +242,12 @@ not on stage.
 
 ### Rehearsing
 
-Press and hold the clock icon, top left, to show what the spectator in front of
-you is about to tap and how many taps it needs. It updates for each half, so
-hold `×`, read it, then hold `+` later and read it again. Hold the icon a second
-time to hide it. Do this before you ever perform it — not because the maths
-fails, but so you believe it.
+Press and hold the clock icon, top left. The same readout carries everything the
+performer needs and the audience never should: the kept PIN, and — while a half
+is armed — what the spectator in front of you is about to tap and how many taps
+it needs. It updates for each half, so hold `×`, read it, then hold `+` later and
+read it again. Hold the icon a second time to hide it. Do this before you ever
+perform it — not because the maths fails, but so you believe it.
 
 ## Why they tap more than three times
 

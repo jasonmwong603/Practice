@@ -124,11 +124,20 @@ check('groups thousands like the real one', (await shown()) === '1,234,567', awa
 // --- The trick ------------------------------------------------------------
 await page.click('.key:text-is("AC")');
 
-await type('4827');
+// The opening is a chain now, not a pair: a PIN, a month-and-day date of birth,
+// then a couple of free numbers. The force must handle any length of opening
+// unchanged, and the PIN is quietly lifted from the front of it. The numbers are
+// chosen to add to the same 8,742 the rest of this file is written around.
+const PIN = '4827';
+await type(PIN); // first spectator's PIN
 await tap('+');
-await type('3915');
+await type('305'); // a date of birth — 5 March, month and day only
+await tap('+');
+await type('2345'); // a free number
+await tap('+');
+await type('1265'); // another
 await tap('=');
-check('the two spectators total correctly', (await shown()) === '8,742', await shown());
+check('the opening chain totals correctly', (await shown()) === '8,742', await shown());
 
 const box = page.viewportSize();
 
@@ -312,6 +321,18 @@ check(
   'and the closing sum is on screen for the room to copy',
   expressionBefore.trim() === `${product.toLocaleString('en-US')} +`,
   expressionBefore,
+);
+
+// The PIN survived the whole routine — through two reveals and the `=` that
+// cleared the working total. The readout element carries it even while hidden,
+// so this reads it straight; the hold that shows it on screen is tested in its
+// own block at the end.
+check(
+  'the PIN is still kept after the full reveal',
+  (await page.evaluate(() => document.getElementById('rehearsal').textContent)).includes(
+    `PIN ${PIN}`,
+  ),
+  await page.evaluate(() => document.getElementById('rehearsal').textContent),
 );
 
 // --- Every digit on screen, in both orientations --------------------------
@@ -519,6 +540,54 @@ check(
 
 await page.setViewportSize(devices['iPhone 13 Pro'].viewport);
 await page.waitForTimeout(120);
+
+// --- The kicker, on its own clean routine ---------------------------------
+//
+// The PIN is a four-digit number entered first; the date of birth after it is
+// month-and-day, three or four digits. A self-contained run so it does not lean
+// on the state the reveal left: enter the opening, settle it with `=`, and the
+// PIN must be recoverable behind the clock — captured, kept past the `=` that
+// cleared the total, and shown exactly as typed. Only AC forgets it.
+const holdClock = async () => {
+  const clockIcon = await page.locator('#history').boundingBox();
+  await page.mouse.move(clockIcon.x + clockIcon.width / 2, clockIcon.y + clockIcon.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(900);
+  await page.mouse.up();
+};
+const readoutText = () => page.evaluate(() => document.getElementById('rehearsal').textContent);
+
+await page.click('.key:text-is("AC")');
+await type('4729'); // PIN, four digits
+await tap('+');
+await type('305'); // date of birth, 5 March — month and day, three digits here
+await tap('+');
+await type('88');
+await tap('=');
+
+check(
+  'the PIN readout is hidden until the clock is held',
+  await page.evaluate(() => document.getElementById('rehearsal').hidden),
+);
+
+await holdClock();
+check(
+  'holding the clock reveals the kept PIN, exactly as entered',
+  !(await page.evaluate(() => document.getElementById('rehearsal').hidden)) &&
+    (await readoutText()).includes('PIN 4729'),
+  await readoutText(),
+);
+check(
+  'and it is the PIN, not the date or the total it was folded into',
+  !(await readoutText()).includes('305') && !(await readoutText()).includes('5,122'),
+  await readoutText(),
+);
+
+await holdClock(); // hide it again
+await page.click('.key:text-is("AC")');
+await holdClock();
+check('AC forgets the PIN', !(await readoutText()).includes('PIN'), await readoutText());
+await holdClock(); // leave it hidden
 
 check('no page errors', errors.length === 0, errors[0]);
 
