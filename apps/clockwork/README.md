@@ -103,14 +103,20 @@ The clock icon carries three gestures, each matched to how careful it has to be:
 
 - **Double-tap — show or hide the PIN.** Deliberate enough that it does not flash
   up by accident, quick enough to do mid-patter.
-- **Long press — forget the PIN.** The _only_ thing that clears it (apart from
-  `AC`). Wiping the kicker is the one action you must never do by accident, so it
-  takes the most deliberate gesture there is.
+- **Long press — forget the PIN.** The _only_ thing that clears it. Wiping the
+  kicker is the one action you must never do by accident, so it takes the most
+  deliberate gesture there is.
 - **Single tap — nothing.** A stray touch in the corner neither reveals nor
   wipes anything.
 
-`AC` also forgets the PIN, but it clears the whole calculation with it; the long
-press is how you wipe the PIN _without_ losing what is on the display.
+**`AC` does not forget the PIN.** It resets the calculation — the display, the
+working total — but the kept PIN survives it, so a fumbled `AC` or a mid-routine
+restart never costs you the kicker. The long press is the one and only clear.
+
+One thing follows from that: the PIN is captured only while none is held, so to
+take a _fresh_ PIN you long-press to clear first. That is the handling anyway —
+clear and re-arm before each performance — but it means if you mistype the PIN
+itself, long-press to clear before re-entering, rather than reaching for `AC`.
 
 Clearing also re-arms capture: once wiped, the next first number becomes the new
 PIN. That is the point of having a clear at all — one tap between shows and the

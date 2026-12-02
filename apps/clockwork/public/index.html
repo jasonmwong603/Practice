@@ -582,7 +582,7 @@
         being a judgement call about what the screen looks like. Bump it with any
         change worth shipping, alongside CACHE in sw.js.
       -->
-      <p id="build">Build 12 · 2 Dec</p>
+      <p id="build">Build 13 · 2 Dec</p>
     </div>
 
     <script>
@@ -716,11 +716,14 @@
       /**
        * The first number entered — the spectator's PIN — kept for the kicker.
        *
-       * Captured when the first operator is pressed, and held through the whole
-       * routine: `=` clears the working tokens but not this, so after the date
-       * and time have landed you can still reveal the PIN nobody saw you keep.
-       * Only AC forgets it. It is a string, so it reads back exactly as it was
-       * typed, with no thousands separators that a PIN never has.
+       * Captured when the first operator is pressed, while no PIN is held, and
+       * kept until a long press on the clock forgets it — not `=`, which clears
+       * the working tokens, and not `AC`, which resets the calculation. So after
+       * the date and time have landed, and through any restart, you can still
+       * reveal the PIN nobody saw you keep. Because capture only fires while none
+       * is held, a long press both forgets the old PIN and re-arms for the next.
+       * It is a string, so it reads back exactly as typed, with no thousands
+       * separators that a PIN never has.
        */
       let pin = null;
       /** The forced-tap crib, or an overshoot note — shown in the clock readout. */
@@ -851,9 +854,11 @@
         tokens = [];
         entry = '0';
         settled = false;
-        // AC is the one thing that forgets the PIN — a fresh start, nothing kept.
-        pin = null;
-        cribLine = '';
+        // AC resets the calculation but NOT the kept PIN — only a long press on
+        // the clock forgets that. So an accidental AC, or a restart mid-routine,
+        // never costs the kicker. Because capture only fires while no PIN is
+        // held, the way to take a fresh PIN is to long-press clear first, which
+        // is the handling anyway: clear-and-re-arm before each performance.
         disarm();
         render();
       }
