@@ -552,8 +552,9 @@
           time — <b>the minute about to arrive</b>, not the one showing.
         </li>
         <li>
-          <b>The kicker:</b> hold the clock icon, top left. It shows the first spectator's
-          <b>PIN</b>. Reveal it — the phone remembered what nobody saw you keep.
+          <b>The kicker:</b> double-tap the clock icon, top left. It shows the first spectator's
+          <b>PIN</b>. Reveal it — the phone remembered what nobody saw you keep. Double-tap again to
+          hide it.
         </li>
       </ol>
       <p>
@@ -568,10 +569,11 @@
         size in landscape. Rotating changes nothing about the arithmetic and is safe at any point.
       </p>
       <p>
-        Hold the clock icon, top left, for the readout: the PIN, and the forced taps while they are
-        live. With it open, a <b>quick tap on the clock wipes the PIN</b> — do this between shows so
-        you never carry one PIN into the next, and the next first number becomes the new one. Tap
-        anywhere to close this card.
+        <b>Double-tap the clock icon, top left,</b> to show or hide the readout: the PIN, and the
+        forced taps while they are live. To forget the PIN, <b>long-press the clock</b> — only a
+        long press clears it, so nothing wipes the kicker by accident. Do that between shows so you
+        never carry one PIN into the next; the next first number becomes the new one. Tap anywhere
+        to close this card.
       </p>
       <!--
         Which build is actually on the phone.
@@ -580,7 +582,7 @@
         being a judgement call about what the screen looks like. Bump it with any
         change worth shipping, alongside CACHE in sw.js.
       -->
-      <p id="build">Build 11 · 2 Dec</p>
+      <p id="build">Build 12 · 2 Dec</p>
     </div>
 
     <script>
@@ -1135,44 +1137,56 @@
       }
 
       /*
-       * The clock icon: hold to show the readout, tap to wipe the PIN.
+       * The clock icon, the performer's secret control:
+       *   double-tap  — show or hide the readout (the kept PIN, and while a half
+       *                 is armed what she is about to tap)
+       *   long press  — forget the PIN, and nothing else does
        *
-       * Hold (most of a second) toggles the readout — the kept PIN, and while
-       * taps are live what she is about to tap. A quick tap, but only while the
-       * readout is already open, forgets the PIN: you open the menu deliberately,
-       * see the number, and tap the same icon to clear it. Requiring the readout
-       * to be open first is what keeps a stray tap in the corner from wiping the
-       * kicker mid-routine.
-       *
-       * Clearing also re-arms capture — the next first number becomes the new
-       * PIN — so wiping between performances is how you avoid carrying one show's
-       * PIN into the next, without pressing AC and losing the calculation.
+       * A single tap does nothing. The two things you never want by accident —
+       * revealing the PIN to the room, and wiping the kicker mid-routine — each
+       * take a gesture nobody makes without meaning to: a deliberate double-tap
+       * to show, a deliberate hold to clear. A stray touch in the corner does
+       * neither. Clearing also re-arms capture, so the next first number becomes
+       * the new PIN, and wiping the readout empty makes the bar vanish, which is
+       * the confirmation it is gone.
        */
-      let holdTimer = 0;
-      let holdFired = false;
-      let pressOnIcon = false;
+      const LONG_PRESS = 650;
+      const DOUBLE_TAP = 300;
+      let pressTimer = 0;
+      let longFired = false;
+      let onIcon = false;
+      let lastTap = 0;
       const history = document.getElementById('history');
       history.addEventListener('pointerdown', () => {
-        holdFired = false;
-        pressOnIcon = true;
-        holdTimer = window.setTimeout(() => {
-          holdFired = true;
-          showRehearsal = !showRehearsal;
-          render();
-        }, 800);
+        onIcon = true;
+        longFired = false;
+        pressTimer = window.setTimeout(() => {
+          longFired = true;
+          if (pin !== null) {
+            pin = null;
+            render();
+          }
+        }, LONG_PRESS);
       });
       history.addEventListener('pointerup', () => {
-        window.clearTimeout(holdTimer);
-        if (pressOnIcon && !holdFired && showRehearsal && pin !== null) {
-          pin = null;
+        window.clearTimeout(pressTimer);
+        const wasTap = onIcon && !longFired;
+        onIcon = false;
+        if (!wasTap) return;
+        // A quick tap. Two inside the window make a double-tap: toggle the readout.
+        const now = Date.now();
+        if (now - lastTap < DOUBLE_TAP) {
+          showRehearsal = !showRehearsal;
           render();
+          lastTap = 0;
+        } else {
+          lastTap = now;
         }
-        pressOnIcon = false;
       });
       for (const done of ['pointerleave', 'pointercancel']) {
         history.addEventListener(done, () => {
-          window.clearTimeout(holdTimer);
-          pressOnIcon = false;
+          window.clearTimeout(pressTimer);
+          onIcon = false;
         });
       }
 

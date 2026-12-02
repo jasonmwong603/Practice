@@ -80,11 +80,12 @@ with `CALCULATOR_SLUG` on the host; set it empty to stop serving it.
 9. **Phone face down again**, the last spectator taps.
 10. **Take it back, press and hold to release, then `=`.** The date and the time —
     the minute about to arrive.
-11. **The kicker.** Press and hold the **clock icon, top left**. The readout shows
-    the first spectator's PIN, kept quietly through the whole routine. Reveal it.
-12. **Wipe it before the next show.** With the readout open, give the clock a
-    quick tap: the PIN is forgotten and the bar vanishes. Do this between
-    performances so you never carry one spectator's PIN into the next.
+11. **The kicker.** **Double-tap the clock icon, top left.** The readout shows the
+    first spectator's PIN, kept quietly through the whole routine. Reveal it, then
+    double-tap again to hide it.
+12. **Wipe it before the next show.** **Long-press the clock icon.** The PIN is
+    forgotten and the bar vanishes. Do this between performances so you never
+    carry one spectator's PIN into the next.
 
 The screen reads the date and time, and the closing sum is above it for anyone
 who wants to check.
@@ -93,15 +94,23 @@ who wants to check.
 
 The first number entered is lifted the instant you press the first `+`, and held
 until you clear it. It survives the `=` that clears the working total and both
-reveals, so long after the display has moved on you can still recover it. Hold
-the clock icon and the readout shows `PIN 4729`, exactly as it was typed — no
-thousands separators, because a PIN does not have them.
+reveals, so long after the display has moved on you can still recover it.
+Double-tap the clock icon and the readout shows `PIN 4729`, exactly as it was
+typed — no thousands separators, because a PIN does not have them. Double-tap
+again to hide it.
 
-Two things forget it. `AC`, which clears the whole calculation; and — so you can
-wipe the PIN _without_ wiping the calculation — a **quick tap on the clock while
-the readout is open**. The hold opens the readout, you see the PIN, a tap on the
-same icon wipes it and the bar vanishes. A tap only clears while the readout is
-open, so a stray touch in the corner cannot cost you the kicker mid-routine.
+The clock icon carries three gestures, each matched to how careful it has to be:
+
+- **Double-tap — show or hide the PIN.** Deliberate enough that it does not flash
+  up by accident, quick enough to do mid-patter.
+- **Long press — forget the PIN.** The _only_ thing that clears it (apart from
+  `AC`). Wiping the kicker is the one action you must never do by accident, so it
+  takes the most deliberate gesture there is.
+- **Single tap — nothing.** A stray touch in the corner neither reveals nor
+  wipes anything.
+
+`AC` also forgets the PIN, but it clears the whole calculation with it; the long
+press is how you wipe the PIN _without_ losing what is on the display.
 
 Clearing also re-arms capture: once wiped, the next first number becomes the new
 PIN. That is the point of having a clear at all — one tap between shows and the
@@ -255,12 +264,12 @@ not on stage.
 
 ### Rehearsing
 
-Press and hold the clock icon, top left. The same readout carries everything the
+Double-tap the clock icon, top left. The same readout carries everything the
 performer needs and the audience never should: the kept PIN, and — while a half
 is armed — what the spectator in front of you is about to tap and how many taps
-it needs. It updates for each half, so hold `×`, read it, then hold `+` later and
-read it again. Hold the icon a second time to hide it. Do this before you ever
-perform it — not because the maths fails, but so you believe it.
+it needs. It updates for each half, so arm `×`, double-tap to read it, then arm
+`+` later and read it again. Double-tap once more to hide it. Do this before you
+ever perform it — not because the maths fails, but so you believe it.
 
 ## Why they tap more than three times
 
