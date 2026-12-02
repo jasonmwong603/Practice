@@ -548,14 +548,25 @@ await page.waitForTimeout(120);
 // on the state the reveal left: enter the opening, settle it with `=`, and the
 // PIN must be recoverable behind the clock — captured, kept past the `=` that
 // cleared the total, and shown exactly as typed. Only AC forgets it.
+const clockBox = () => page.locator('#history').boundingBox();
 const holdClock = async () => {
-  const clockIcon = await page.locator('#history').boundingBox();
-  await page.mouse.move(clockIcon.x + clockIcon.width / 2, clockIcon.y + clockIcon.height / 2);
+  const c = await clockBox();
+  await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(900);
   await page.mouse.up();
 };
+const tapClock = async () => {
+  const c = await clockBox();
+  await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(120); // well under the 800ms hold — a tap, not a hold
+  await page.mouse.up();
+};
+// The readout element always carries the text; `hidden` says whether it is on
+// screen. Reading textContent lets the PIN checks ignore visibility.
 const readoutText = () => page.evaluate(() => document.getElementById('rehearsal').textContent);
+const readoutHidden = () => page.evaluate(() => document.getElementById('rehearsal').hidden);
 
 await page.click('.key:text-is("AC")');
 await type('4729'); // PIN, four digits
@@ -583,10 +594,43 @@ check(
   await readoutText(),
 );
 
+// The readout is open and showing the PIN. A quick tap on the clock wipes it —
+// the clear control, so a PIN never carries from one show into the next.
+await tapClock();
+check(
+  'a tap with the readout open wipes the PIN, and the bar vanishes',
+  !(await readoutText()).includes('PIN') && (await readoutHidden()),
+  `text "${await readoutText()}", hidden ${await readoutHidden()}`,
+);
+
+// Wiping re-arms capture: the next routine's first number is the new PIN, not
+// the old one. Without that, clearing would just leave the slot stuck.
+await page.click('.key:text-is("AC")');
+await type('1234');
+await tap('+');
+await type('56');
+await tap('=');
+check(
+  'after a wipe, the next first number becomes the new PIN',
+  (await readoutText()).includes('PIN 1234') && !(await readoutText()).includes('4729'),
+  await readoutText(),
+);
+
+// Safety: a tap while the readout is hidden must leave the PIN alone, or a stray
+// touch in the corner would cost you the kicker mid-routine.
+await holdClock(); // readout was shown by the capture above; this hides it
+await tapClock(); // a tap while hidden — must do nothing
+await holdClock(); // show again
+check(
+  'a tap while the readout is hidden does not wipe the PIN',
+  (await readoutText()).includes('PIN 1234'),
+  await readoutText(),
+);
+
 await holdClock(); // hide it again
 await page.click('.key:text-is("AC")');
 await holdClock();
-check('AC forgets the PIN', !(await readoutText()).includes('PIN'), await readoutText());
+check('AC still forgets the PIN', !(await readoutText()).includes('PIN'), await readoutText());
 await holdClock(); // leave it hidden
 
 check('no page errors', errors.length === 0, errors[0]);

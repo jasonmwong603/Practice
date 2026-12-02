@@ -82,17 +82,30 @@ with `CALCULATOR_SLUG` on the host; set it empty to stop serving it.
     the minute about to arrive.
 11. **The kicker.** Press and hold the **clock icon, top left**. The readout shows
     the first spectator's PIN, kept quietly through the whole routine. Reveal it.
+12. **Wipe it before the next show.** With the readout open, give the clock a
+    quick tap: the PIN is forgotten and the bar vanishes. Do this between
+    performances so you never carry one spectator's PIN into the next.
 
 The screen reads the date and time, and the closing sum is above it for anyone
 who wants to check.
 
-### The PIN, kept
+### The PIN, kept — and cleared
 
 The first number entered is lifted the instant you press the first `+`, and held
-until you press `AC`. It survives the `=` that clears the working total and both
+until you clear it. It survives the `=` that clears the working total and both
 reveals, so long after the display has moved on you can still recover it. Hold
 the clock icon and the readout shows `PIN 4729`, exactly as it was typed — no
 thousands separators, because a PIN does not have them.
+
+Two things forget it. `AC`, which clears the whole calculation; and — so you can
+wipe the PIN _without_ wiping the calculation — a **quick tap on the clock while
+the readout is open**. The hold opens the readout, you see the PIN, a tap on the
+same icon wipes it and the bar vanishes. A tap only clears while the readout is
+open, so a stray touch in the corner cannot cost you the kicker mid-routine.
+
+Clearing also re-arms capture: once wiped, the next first number becomes the new
+PIN. That is the point of having a clear at all — one tap between shows and the
+phone is never holding a real person's PIN longer than the routine it belongs to.
 
 It is a string, so it reads back as entered, with one caveat the calculator
 disguise forces: a calculator cannot display a leading zero, so a PIN of `0429`

@@ -569,7 +569,9 @@
       </p>
       <p>
         Hold the clock icon, top left, for the readout: the PIN, and the forced taps while they are
-        live. Tap anywhere to close this.
+        live. With it open, a <b>quick tap on the clock wipes the PIN</b> — do this between shows so
+        you never carry one PIN into the next, and the next first number becomes the new one. Tap
+        anywhere to close this card.
       </p>
       <!--
         Which build is actually on the phone.
@@ -578,7 +580,7 @@
         being a judgement call about what the screen looks like. Bump it with any
         change worth shipping, alongside CACHE in sw.js.
       -->
-      <p id="build">Build 10 · 2 Dec</p>
+      <p id="build">Build 11 · 2 Dec</p>
     </div>
 
     <script>
@@ -767,8 +769,12 @@
           button.classList.toggle('armed', armed && button.dataset.key === armedKey);
         }
 
-        rehearsalEl.textContent = readout();
-        rehearsalEl.hidden = !showRehearsal;
+        const line = readout();
+        rehearsalEl.textContent = line;
+        // Hidden unless asked for, and also when there is nothing to say — so
+        // wiping the PIN makes the bar vanish, which is the confirmation that it
+        // is gone.
+        rehearsalEl.hidden = !showRehearsal || line === '';
       }
 
       /**
@@ -1128,19 +1134,46 @@
         document.getElementById('keys').addEventListener(done, () => window.clearTimeout(armTimer));
       }
 
-      // Press and hold the clock. It shows the kept PIN and, while taps are
-      // live, what she is about to tap — the first for the kicker, the second so
-      // you can check the arithmetic before you ever do this in front of anyone.
+      /*
+       * The clock icon: hold to show the readout, tap to wipe the PIN.
+       *
+       * Hold (most of a second) toggles the readout — the kept PIN, and while
+       * taps are live what she is about to tap. A quick tap, but only while the
+       * readout is already open, forgets the PIN: you open the menu deliberately,
+       * see the number, and tap the same icon to clear it. Requiring the readout
+       * to be open first is what keeps a stray tap in the corner from wiping the
+       * kicker mid-routine.
+       *
+       * Clearing also re-arms capture — the next first number becomes the new
+       * PIN — so wiping between performances is how you avoid carrying one show's
+       * PIN into the next, without pressing AC and losing the calculation.
+       */
       let holdTimer = 0;
+      let holdFired = false;
+      let pressOnIcon = false;
       const history = document.getElementById('history');
       history.addEventListener('pointerdown', () => {
+        holdFired = false;
+        pressOnIcon = true;
         holdTimer = window.setTimeout(() => {
+          holdFired = true;
           showRehearsal = !showRehearsal;
           render();
         }, 800);
       });
-      for (const done of ['pointerup', 'pointerleave', 'pointercancel']) {
-        history.addEventListener(done, () => window.clearTimeout(holdTimer));
+      history.addEventListener('pointerup', () => {
+        window.clearTimeout(holdTimer);
+        if (pressOnIcon && !holdFired && showRehearsal && pin !== null) {
+          pin = null;
+          render();
+        }
+        pressOnIcon = false;
+      });
+      for (const done of ['pointerleave', 'pointercancel']) {
+        history.addEventListener(done, () => {
+          window.clearTimeout(holdTimer);
+          pressOnIcon = false;
+        });
       }
 
       // The crib: hold the keypad icon. Same reasoning as the rehearsal readout
