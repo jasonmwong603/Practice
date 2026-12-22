@@ -104,7 +104,8 @@ comfortably above the few thousand the opening comes to. If the `×` will not go
 white, the opening was too big — the rehearsal readout says so.
 
 The method is in memory only: it **resets to Date & time on a fresh launch**,
-which is the safe default to come back to. Tap _Done_ to return to the keypad.
+which is the safe default to come back to. Tap **Save** at the foot of the page
+to confirm your choice and return to the keypad.
 
 ### The failsafe
 

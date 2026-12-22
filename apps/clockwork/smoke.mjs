@@ -584,8 +584,8 @@ check(
   !(await page.evaluate(() => document.getElementById('number-row').hidden)),
 );
 await page.fill('#forced-number', String(FORCED));
-await page.click('#settings-done');
-check('Done returns to the calculator', await settingsHidden());
+await page.click('#settings-save');
+check('Save confirms and returns to the calculator', await settingsHidden());
 
 // --- Perform, and land on the forced number, not the clock ----------------
 await page.click('.key:text-is("AC")');
@@ -624,7 +624,7 @@ check(
 // Put the method back to date & time, the safe default, for a clean end state.
 await doubleTapClock();
 await page.click('[data-method="clock"]');
-await page.click('#settings-done');
+await page.click('#settings-save');
 
 check('no page errors', errors.length === 0, errors[0]);
 

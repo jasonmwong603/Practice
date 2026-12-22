@@ -457,15 +457,6 @@
         font-weight: 600;
       }
 
-      #settings-done {
-        background: none;
-        border: none;
-        color: var(--orange);
-        font-size: 1.05rem;
-        font-weight: 500;
-        padding: 0.3rem 0.2rem;
-      }
-
       .settings-group-label {
         color: #8e8e93;
         font-size: 0.72rem;
@@ -534,6 +525,24 @@
         line-height: 1.45;
         padding: 0.9rem 1.4rem 0;
         margin: 0;
+      }
+
+      /* The confirm action: one full-width button at the foot of the page. */
+      #settings-save {
+        display: block;
+        width: calc(100% - 2rem);
+        margin: 1.4rem 1rem 0;
+        padding: 0.95rem;
+        border: none;
+        border-radius: 0.8rem;
+        background: var(--orange);
+        color: #000;
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+
+      #settings-save:active {
+        filter: brightness(1.12);
       }
     </style>
   </head>
@@ -691,13 +700,12 @@
         being a judgement call about what the screen looks like. Bump it with any
         change worth shipping, alongside CACHE in sw.js.
       -->
-      <p id="build">Build 16 · 22 Dec</p>
+      <p id="build">Build 17 · 22 Dec</p>
     </div>
 
     <div id="settings" hidden>
       <div class="settings-bar">
         <span class="settings-title">Settings</span>
-        <button id="settings-done" type="button">Done</button>
       </div>
 
       <div class="settings-group-label">Reveal</div>
@@ -729,6 +737,8 @@
         the multiply can arm. The method resets to Date &amp; time whenever the app is launched
         fresh.
       </p>
+
+      <button id="settings-save" type="button">Save</button>
     </div>
 
     <script>
@@ -1365,7 +1375,10 @@
         forcedNumber = digits === '' ? null : Number(digits);
       });
 
-      document.getElementById('settings-done').addEventListener('click', () => {
+      // Save confirms the selection and returns to the calculator. The rows
+      // already apply as you tap them, so the checkmark is always the live
+      // choice; Save is the deliberate "done, go back" that leaves settings.
+      document.getElementById('settings-save').addEventListener('click', () => {
         settingsEl.hidden = true;
       });
 
