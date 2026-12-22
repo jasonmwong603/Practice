@@ -354,7 +354,7 @@
         }
       }
 
-      /* Rehearsal readout. Hidden unless you ask for it. */
+      /* Rehearsal readout. Shown only while a half is armed. */
       #rehearsal {
         position: fixed;
         left: 0;
@@ -676,9 +676,13 @@
         size in landscape. Rotating changes nothing about the arithmetic and is safe at any point.
       </p>
       <p>
-        <b>Double-tap the clock icon, top left,</b> to open settings — the method, and a switch for
-        the rehearsal readout (what the spectator is about to tap while a half is armed). A single
+        <b>Double-tap the clock icon, top left,</b> to open settings and choose the method. A single
         tap does nothing. Tap anywhere to close this card.
+      </p>
+      <p>
+        While a half is armed the bottom of the screen shows the <b>forced taps</b> — what the
+        spectator is about to tap, for rehearsal. It comes up with the <b>×</b> or <b>+</b> hold and
+        clears when the taps are released; the phone is face down by then in performance.
       </p>
       <!--
         Which build is actually on the phone.
@@ -687,7 +691,7 @@
         being a judgement call about what the screen looks like. Bump it with any
         change worth shipping, alongside CACHE in sw.js.
       -->
-      <p id="build">Build 15 · 22 Dec</p>
+      <p id="build">Build 16 · 22 Dec</p>
     </div>
 
     <div id="settings" hidden>
@@ -717,14 +721,6 @@
             aria-label="Number to force"
           />
         </div>
-      </div>
-
-      <div class="settings-group-label">Rehearsal</div>
-      <div class="settings-group">
-        <button class="settings-row" id="readout-row" type="button">
-          <span>Show forced taps</span>
-          <span class="check" aria-hidden="true">✓</span>
-        </button>
       </div>
 
       <p class="settings-note">
@@ -882,8 +878,12 @@
       let armed = false;
       /** Which operator key is lit: '×' for the multiplier, '+' for the addend. */
       let armedKey = null;
-      let showRehearsal = false;
-      /** The forced-tap crib, or an overshoot note — shown in the rehearsal readout. */
+      /**
+       * The forced-tap crib, or an overshoot note. Shown in the readout whenever
+       * it is non-empty — which is while a half is armed (set by the `×`/`+` long
+       * hold) and cleared the moment the taps are released. No separate switch: a
+       * half armed is a half to rehearse, and the phone is face down by then.
+       */
       let cribLine = '';
       /**
        * What the reveal lands on, chosen in settings. 'clock' is the date and the
@@ -941,18 +941,19 @@
 
         const line = readout();
         rehearsalEl.textContent = line;
-        // Hidden unless asked for, and also when there is nothing to say — so the
-        // bar is absent except while a half is armed and you have called for it.
-        rehearsalEl.hidden = !showRehearsal || line === '';
+        // Shown whenever there is something to say, which is while a half is
+        // armed; absent otherwise, so the bar comes up with the `×`/`+` hold and
+        // goes the moment the taps are released.
+        rehearsalEl.hidden = line === '';
       }
 
       /**
-       * What the clock readout says when you double-tap the clock.
+       * What the readout says while a half is armed.
        *
-       * The forced-tap crib while a half is live: what the spectator in front of
-       * you is about to tap, and how many taps it needs. The performer's alone,
-       * behind a deliberate gesture so it never surfaces to the room. Empty when
-       * nothing is armed — there is nothing to rehearse between halves.
+       * The forced-tap crib: what the spectator in front of you is about to tap,
+       * and how many taps it needs. Set by the `×`/`+` long hold that arms each
+       * half, cleared on release. Empty between halves — there is nothing to
+       * rehearse then.
        */
       function readout() {
         return cribLine;
@@ -1302,11 +1303,11 @@
 
       /*
        * The clock icon, the performer's secret control: double-tap to open
-       * settings — where you choose what the reveal lands on, and whether the
-       * rehearsal readout shows. A single tap does nothing, so a stray touch in
-       * the corner never leaves the calculator; opening settings takes a
-       * deliberate double-tap, which nobody makes by accident and which is never
-       * in front of an audience, because you set the method before the show.
+       * settings — where you choose what the reveal lands on. A single tap does
+       * nothing, so a stray touch in the corner never leaves the calculator;
+       * opening settings takes a deliberate double-tap, which nobody makes by
+       * accident and which is never in front of an audience, because you set the
+       * method before the show.
        */
       const DOUBLE_TAP = 300;
       let lastTap = 0;
@@ -1323,7 +1324,7 @@
       });
 
       /*
-       * Settings: the method, and the rehearsal switch.
+       * Settings: the method the reveal lands on.
        *
        * Opening it is the whole of "leave the calculator, be on the settings
        * screen" — the overlay is opaque and full-screen, so the calculator is
@@ -1334,7 +1335,6 @@
       const settingsEl = document.getElementById('settings');
       const numberRow = document.getElementById('number-row');
       const forcedInput = document.getElementById('forced-number');
-      const readoutRow = document.getElementById('readout-row');
 
       function renderSettings() {
         for (const row of settingsEl.querySelectorAll('[data-method]')) {
@@ -1342,7 +1342,6 @@
         }
         // The number field only belongs to the forced-number method.
         numberRow.hidden = method !== 'number';
-        readoutRow.classList.toggle('selected', showRehearsal);
         forcedInput.value = forcedNumber === null ? '' : String(forcedNumber);
       }
 
@@ -1357,12 +1356,6 @@
           renderSettings();
         });
       }
-
-      readoutRow.addEventListener('click', () => {
-        showRehearsal = !showRehearsal;
-        renderSettings();
-        render();
-      });
 
       // Digits only — a calculator cannot force a fraction or a sign, and the
       // reveal has to read as a plain number the room can check at a glance.

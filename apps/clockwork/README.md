@@ -247,13 +247,14 @@ not on stage.
 
 ### Rehearsing
 
-In settings (double-tap the clock icon) turn on **Show forced taps**. Back on the
-calculator, a thin readout along the bottom carries the one thing the performer
-needs and the audience never should: while a half is armed, what the spectator in
-front of you is about to tap and how many taps it needs. With nothing armed there
-is nothing to show, so it stays off screen until the `×` or `+` goes live, and
-then updates for each half. Leave it off for a real performance. Rehearse with it
-on before you ever perform — not because the maths fails, but so you believe it.
+While a half is armed, a thin readout along the bottom carries the one thing the
+performer needs and the audience never should: what the spectator in front of you
+is about to tap and how many taps it needs. It comes up with the `×` or `+` hold
+that arms each half — no switch to remember — and clears the moment the taps are
+released, so with nothing armed there is nothing on screen. It updates for each
+half, so you see the multiplier, then later the addend. In performance the phone
+is face down through the taps, so the readout is yours alone; practise with it in
+view before you ever perform — not because the maths fails, but so you believe it.
 
 ## Why they tap more than three times
 

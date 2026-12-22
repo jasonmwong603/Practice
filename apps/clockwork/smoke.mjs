@@ -553,11 +553,11 @@ check(
 await page.setViewportSize(devices['iPhone 13 Pro'].viewport);
 await page.waitForTimeout(120);
 
-// --- Settings: the method, and the rehearsal switch -----------------------
+// --- Settings: the method -------------------------------------------------
 //
 // Double-tap the clock opens settings; a single tap does nothing, so a stray
 // corner touch never leaves the calculator. There you pick the reveal — the
-// clock, or a number you force — and switch the rehearsal readout on.
+// clock, or a number you force.
 await page.click('.key:text-is("AC")');
 
 check('the calculator is showing, settings is not', await settingsHidden());
@@ -574,13 +574,6 @@ check(
   await page.evaluate(() =>
     document.querySelector('[data-method="clock"]').classList.contains('selected'),
   ),
-);
-
-// Turn the rehearsal readout on from settings (it used to live on the clock).
-await page.click('#readout-row');
-check(
-  'the rehearsal switch turns on',
-  await page.evaluate(() => document.getElementById('readout-row').classList.contains('selected')),
 );
 
 // Choose force-a-number and set a target comfortably above any opening.
@@ -601,14 +594,18 @@ await tap('+');
 await type('4827');
 await tap('=');
 
+// The readout is a bare rehearsal aid with no switch: empty until a half is
+// armed, up on the hold, gone on release.
+check('with nothing armed, the readout is hidden', await readoutHidden());
 check('holding the multiply arms it', (await holdKey('×')) === '×');
 check(
-  'the rehearsal readout shows the forced taps',
+  'arming shows the forced taps, no toggle needed',
   !(await readoutHidden()) && /taps/.test(await readoutText()),
   `hidden ${await readoutHidden()}, text "${await readoutText()}"`,
 );
 await tapBlind(20);
 await takeBack();
+check('releasing clears the readout', await readoutHidden());
 await tap('=');
 const forcedProduct = Number((await shown()).replace(/,/g, ''));
 check('the middle reveal is a real product', forcedProduct > 0, String(forcedProduct));
