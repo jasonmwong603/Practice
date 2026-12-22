@@ -94,13 +94,13 @@ for (let month = 1; month <= 12; month += 1) {
 }
 
 /*
- * The PIN routine's own opening: a four-digit PIN, a date of birth as
- * month-and-day (three digits January to September, four from October), and up
- * to three free numbers. solve() only ever sees the sum, so the arithmetic is
- * the same proof as above — but the sum now has to stay under the clock, and
- * whether it does is a property of the sizes. So this pins two things: that the
- * arithmetic still lands exactly, and that this shape cannot overshoot in any
- * minute of the year.
+ * The routine's own opening: a date of birth as month-and-day (three digits
+ * January to September, four from October) and a handful of free numbers the
+ * room calls out. solve() only ever sees the sum, so the arithmetic is the same
+ * proof as above — but the sum now has to stay under the clock, and whether it
+ * does is a property of the sizes. So this pins two things: that the arithmetic
+ * still lands exactly, and that this shape cannot overshoot in any minute of the
+ * year.
  */
 const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const birthdays = [];
@@ -119,13 +119,12 @@ for (let month = 1; month <= 12; month += 1) {
       for (const minute of [0, 7, 33, 59]) {
         const target = stamp(new Date(2026, month - 1, day, hour, minute));
         for (let trial = 0; trial < 6; trial += 1) {
-          const pinNum = 1000 + Math.floor(Math.random() * 9000);
           const dob = pick(birthdays);
           const randoms = Array.from(
-            { length: Math.floor(Math.random() * 3) + 1 },
+            { length: Math.floor(Math.random() * 3) + 2 },
             () => 1 + Math.floor(Math.random() * 9999),
           );
-          const sum = pinNum + dob + randoms.reduce((a, b) => a + b, 0);
+          const sum = dob + randoms.reduce((a, b) => a + b, 0);
           worstOpening = Math.max(worstOpening, sum);
           openingChecked += 1;
           const answer = solve(sum, target);
@@ -134,18 +133,19 @@ for (let month = 1; month <= 12; month += 1) {
             continue;
           }
           if (sum * answer.c + answer.d === target) openingExact += 1;
-          else misses.push({ pinNum, dob, randoms, target, reason: 'opening arithmetic wrong' });
+          else misses.push({ dob, randoms, target, reason: 'opening arithmetic wrong' });
         }
       }
     }
   }
 }
 
-// The ceiling against the floor: the largest this shape can ever reach — PIN,
-// date and three 4-digit randoms all maxed — against the smallest clock of the
-// year. If the ceiling is under the floor it can never overshoot, which is a
-// stronger statement than any number of samples coming out fine.
-const openingCeiling = 9999 + 1231 + 3 * 9999;
+// The ceiling against the floor: the largest this shape can ever reach — a
+// month-and-day date and four 4-digit free numbers all maxed — against the
+// smallest clock of the year. If the ceiling is under the floor it can never
+// overshoot, which is a stronger statement than any number of samples coming
+// out fine.
+const openingCeiling = 1231 + 4 * 9999;
 let minTarget = Infinity;
 for (let m = 0; m < 12; m += 1) minTarget = Math.min(minTarget, stamp(new Date(2026, m, 1, 0, 0)));
 
@@ -159,7 +159,7 @@ console.log(`taps, first      ${span(first)}`);
 console.log(`taps, second     ${span(second)}`);
 console.log(`taps, both       ${span(taps)}`);
 console.log(
-  `PIN opening      ${openingExact}/${openingChecked} exact, ${openingOvershot} overshot` +
+  `opening          ${openingExact}/${openingChecked} exact, ${openingOvershot} overshot` +
     ` (largest seen ${worstOpening.toLocaleString()})`,
 );
 console.log(

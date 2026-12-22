@@ -521,15 +521,10 @@
     <div id="crib" hidden>
       <h2>Handling</h2>
       <ol>
-        <li>First spectator: their <b>PIN</b>. Type it, press <b>+</b>. The phone keeps it.</li>
         <li>
-          Second spectator: a <b>date of birth, month and day only</b> — 5 March is 305, 28 October
-          1028. Type it, press <b>+</b>.
-        </li>
-        <li>
-          Two or three more people call <i>any number</i>. Type each, <b>+</b> between them,
-          <b>=</b>
-          on the last. Say the total aloud.
+          <b>A few spectators each call any number</b> — a
+          <b>date of birth, month and day only</b> (5 March is 305, 28 October 1028), ages,
+          anything. Type each, <b>+</b> between them, <b>=</b> on the last. Say the total aloud.
         </li>
         <li>
           <b>Press and hold ×</b> for half a second. The key turns white — that is your
@@ -551,29 +546,22 @@
           Take it back, <b>press and hold</b> to release, then <b>=</b>. That is the date and the
           time — <b>the minute about to arrive</b>, not the one showing.
         </li>
-        <li>
-          <b>The kicker:</b> double-tap the clock icon, top left. It shows the first spectator's
-          <b>PIN</b>. Reveal it — the phone remembered what nobody saw you keep. Double-tap again to
-          hide it.
-        </li>
       </ol>
       <p>
-        <b>The opening must stay under the clock.</b> A PIN, a month-and-day date and ordinary
-        numbers add to a few tens of thousands — far under the time, so the × always lights. The one
-        thing that overshoots is a date of birth <i>with the year</i>: eight digits is already past
-        the clock. Keep the date to month and day. If × will not go white, the opening was too big:
-        the readout says so.
+        <b>The opening must stay under the clock.</b> A month-and-day date and a few ordinary
+        numbers add to a few thousand — far under the time, so the × always lights. The one thing
+        that overshoots is a date of birth <i>with the year</i>: eight digits is already past the
+        clock. Keep the date to month and day. If × will not go white, the opening was too big: the
+        readout says so.
       </p>
       <p>
         Turn the phone sideways for the reveal — the full number and the whole sum sit at readable
         size in landscape. Rotating changes nothing about the arithmetic and is safe at any point.
       </p>
       <p>
-        <b>Double-tap the clock icon, top left,</b> to show or hide the readout: the PIN, and the
-        forced taps while they are live. To forget the PIN, <b>long-press the clock</b> — only a
-        long press clears it, so nothing wipes the kicker by accident. Do that between shows so you
-        never carry one PIN into the next; the next first number becomes the new one. Tap anywhere
-        to close this card.
+        <b>Double-tap the clock icon, top left,</b> to show or hide the rehearsal readout: what the
+        spectator is about to tap while a half is armed. A single tap does nothing, so it never
+        flashes up in front of the room. Tap anywhere to close this card.
       </p>
       <!--
         Which build is actually on the phone.
@@ -582,7 +570,7 @@
         being a judgement call about what the screen looks like. Bump it with any
         change worth shipping, alongside CACHE in sw.js.
       -->
-      <p id="build">Build 13 · 2 Dec</p>
+      <p id="build">Build 14 · 22 Dec</p>
     </div>
 
     <script>
@@ -713,19 +701,6 @@
       /** Which operator key is lit: '×' for the multiplier, '+' for the addend. */
       let armedKey = null;
       let showRehearsal = false;
-      /**
-       * The first number entered — the spectator's PIN — kept for the kicker.
-       *
-       * Captured when the first operator is pressed, while no PIN is held, and
-       * kept until a long press on the clock forgets it — not `=`, which clears
-       * the working tokens, and not `AC`, which resets the calculation. So after
-       * the date and time have landed, and through any restart, you can still
-       * reveal the PIN nobody saw you keep. Because capture only fires while none
-       * is held, a long press both forgets the old PIN and re-arms for the next.
-       * It is a string, so it reads back exactly as typed, with no thousands
-       * separators that a PIN never has.
-       */
-      let pin = null;
       /** The forced-tap crib, or an overshoot note — shown in the clock readout. */
       let cribLine = '';
 
@@ -776,26 +751,21 @@
 
         const line = readout();
         rehearsalEl.textContent = line;
-        // Hidden unless asked for, and also when there is nothing to say — so
-        // wiping the PIN makes the bar vanish, which is the confirmation that it
-        // is gone.
+        // Hidden unless asked for, and also when there is nothing to say — so the
+        // bar is absent except while a half is armed and you have called for it.
         rehearsalEl.hidden = !showRehearsal || line === '';
       }
 
       /**
-       * What the clock readout says when you hold the clock.
+       * What the clock readout says when you double-tap the clock.
        *
-       * The kept PIN, and the forced-tap crib while one is live. Both are the
-       * performer's and sit behind the same deliberate hold; either may be
-       * absent — before a PIN is entered, or once the taps are done and the only
-       * thing left to reveal is the PIN — so the line is built from whichever is
-       * present rather than assuming both.
+       * The forced-tap crib while a half is live: what the spectator in front of
+       * you is about to tap, and how many taps it needs. The performer's alone,
+       * behind a deliberate gesture so it never surfaces to the room. Empty when
+       * nothing is armed — there is nothing to rehearse between halves.
        */
       function readout() {
-        const parts = [];
-        if (pin !== null) parts.push(`PIN ${pin}`);
-        if (cribLine) parts.push(cribLine);
-        return parts.join('   ·   ');
+        return cribLine;
       }
 
       /** Evaluates the token list, multiplication and division first. */
@@ -828,9 +798,6 @@
       }
 
       function operator(symbol) {
-        // The first number of the routine is the PIN. Keep it, once, as the text
-        // on screen, before it is folded into the running total and lost.
-        if (tokens.length === 0 && pin === null) pin = entry;
         tokens.push(Number(entry), symbol);
         entry = String(Number(entry));
         settled = true;
@@ -854,11 +821,6 @@
         tokens = [];
         entry = '0';
         settled = false;
-        // AC resets the calculation but NOT the kept PIN — only a long press on
-        // the clock forgets that. So an accidental AC, or a restart mid-routine,
-        // never costs the kicker. Because capture only fires while no PIN is
-        // held, the way to take a fresh PIN is to long-press clear first, which
-        // is the handling anyway: clear-and-re-arm before each performance.
         disarm();
         render();
       }
@@ -920,7 +882,7 @@
         if (answer === null) {
           // The opening ran past the clock, so no multiplier lands on it. The
           // key stays dark rather than lighting, and the readout says why — the
-          // one way a longer opening (a PIN, a date, a fistful of randoms) can
+          // one way a longer opening (a date, a fistful of free numbers) can
           // fail is simply adding up to more than the time. Keep the numbers,
           // or the date, month-and-day: the opening has to stay under the clock.
           cribLine = sum > target ? `${sum} is past ${target} — opening too big` : '';
@@ -972,8 +934,8 @@
         blindDigits = [];
         armed = false;
         armedKey = null;
-        // The crib is spent once the taps are done; clearing it leaves the clock
-        // readout showing just the PIN, which is all the kicker needs.
+        // The crib is spent once the taps are done; clearing it empties the
+        // rehearsal readout, since there is nothing left to rehearse.
         cribLine = '';
         blindEl.hidden = true;
         render();
@@ -1142,43 +1104,17 @@
       }
 
       /*
-       * The clock icon, the performer's secret control:
-       *   double-tap  — show or hide the readout (the kept PIN, and while a half
-       *                 is armed what she is about to tap)
-       *   long press  — forget the PIN, and nothing else does
-       *
-       * A single tap does nothing. The two things you never want by accident —
-       * revealing the PIN to the room, and wiping the kicker mid-routine — each
-       * take a gesture nobody makes without meaning to: a deliberate double-tap
-       * to show, a deliberate hold to clear. A stray touch in the corner does
-       * neither. Clearing also re-arms capture, so the next first number becomes
-       * the new PIN, and wiping the readout empty makes the bar vanish, which is
-       * the confirmation it is gone.
+       * The clock icon, the performer's secret control: double-tap to show or
+       * hide the rehearsal readout — what the spectator in front of you is about
+       * to tap while a half is armed. A single tap does nothing, so a stray touch
+       * in the corner never flashes the forced taps to the room; revealing them
+       * takes a deliberate double-tap, which nobody makes by accident.
        */
-      const LONG_PRESS = 650;
       const DOUBLE_TAP = 300;
-      let pressTimer = 0;
-      let longFired = false;
-      let onIcon = false;
       let lastTap = 0;
       const history = document.getElementById('history');
-      history.addEventListener('pointerdown', () => {
-        onIcon = true;
-        longFired = false;
-        pressTimer = window.setTimeout(() => {
-          longFired = true;
-          if (pin !== null) {
-            pin = null;
-            render();
-          }
-        }, LONG_PRESS);
-      });
       history.addEventListener('pointerup', () => {
-        window.clearTimeout(pressTimer);
-        const wasTap = onIcon && !longFired;
-        onIcon = false;
-        if (!wasTap) return;
-        // A quick tap. Two inside the window make a double-tap: toggle the readout.
+        // Two quick taps inside the window make a double-tap: toggle the readout.
         const now = Date.now();
         if (now - lastTap < DOUBLE_TAP) {
           showRehearsal = !showRehearsal;
@@ -1188,12 +1124,6 @@
           lastTap = now;
         }
       });
-      for (const done of ['pointerleave', 'pointercancel']) {
-        history.addEventListener(done, () => {
-          window.clearTimeout(pressTimer);
-          onIcon = false;
-        });
-      }
 
       // The crib: hold the keypad icon. Same reasoning as the rehearsal readout
       // — reachable in the green room, impossible to summon by accident.

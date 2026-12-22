@@ -77,17 +77,15 @@ const type = async (text) => {
 };
 const shown = () => page.textContent('#entry');
 
-// --- The clock icon, the performer's PIN control --------------------------
-// Double-tap shows/hides the readout, a long press clears the PIN, a single tap
-// does nothing. Defined up here because the PIN is now sticky — only a long
-// press forgets it, not AC — so the test has to long-press to clear between the
-// segments that expect a fresh capture, the main routine included.
+// --- The clock icon, the performer's rehearsal control --------------------
+// Double-tap shows or hides the rehearsal readout; a single tap does nothing.
+// Defined up here so the readout checks at the end of the run can reach them.
 const clockBox = () => page.locator('#history').boundingBox();
 const tapClockOnce = async () => {
   const c = await clockBox();
   await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
   await page.mouse.down();
-  await page.waitForTimeout(60); // under the long-press and double-tap windows
+  await page.waitForTimeout(60); // under the double-tap window
   await page.mouse.up();
 };
 const doubleTapClock = async () => {
@@ -98,15 +96,8 @@ const doubleTapClock = async () => {
   await page.waitForTimeout(90); // the two taps, inside the 300ms window
   await tapClockOnce();
 };
-const longPressClock = async () => {
-  const c = await clockBox();
-  await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(800); // past the 650ms long-press threshold
-  await page.mouse.up();
-};
 // The readout element always carries the text; `hidden` says whether it is on
-// screen. Reading textContent lets the PIN checks ignore visibility.
+// screen.
 const readoutText = () => page.evaluate(() => document.getElementById('rehearsal').textContent);
 const readoutHidden = () => page.evaluate(() => document.getElementById('rehearsal').hidden);
 
@@ -157,22 +148,15 @@ check('groups thousands like the real one', (await shown()) === '1,234,567', awa
 // --- The trick ------------------------------------------------------------
 await page.click('.key:text-is("AC")');
 
-// The earlier arithmetic (12 + 3 × …) captured a stray PIN, and AC no longer
-// forgets it — only a long press does. Clear it so the routine below captures
-// its own first number. This is exactly the handling: long-press to clear and
-// re-arm before each performance.
-await longPressClock();
-
-// The opening is a chain now, not a pair: a PIN, a month-and-day date of birth,
-// then a couple of free numbers. The force must handle any length of opening
-// unchanged, and the PIN is quietly lifted from the front of it. The numbers are
-// chosen to add to the same 8,742 the rest of this file is written around.
-const PIN = '4827';
-await type(PIN); // first spectator's PIN
-await tap('+');
+// The opening is a chain: a month-and-day date of birth, then a few free numbers
+// the room calls out. The force must handle any length of opening unchanged. The
+// numbers are chosen to add to the same 8,742 the rest of this file is written
+// around.
 await type('305'); // a date of birth — 5 March, month and day only
 await tap('+');
-await type('2345'); // a free number
+await type('4827'); // a free number
+await tap('+');
+await type('2345'); // another
 await tap('+');
 await type('1265'); // another
 await tap('=');
@@ -360,18 +344,6 @@ check(
   'and the closing sum is on screen for the room to copy',
   expressionBefore.trim() === `${product.toLocaleString('en-US')} +`,
   expressionBefore,
-);
-
-// The PIN survived the whole routine — through two reveals and the `=` that
-// cleared the working total. The readout element carries it even while hidden,
-// so this reads it straight; the hold that shows it on screen is tested in its
-// own block at the end.
-check(
-  'the PIN is still kept after the full reveal',
-  (await page.evaluate(() => document.getElementById('rehearsal').textContent)).includes(
-    `PIN ${PIN}`,
-  ),
-  await page.evaluate(() => document.getElementById('rehearsal').textContent),
 );
 
 // --- Every digit on screen, in both orientations --------------------------
@@ -580,100 +552,42 @@ check(
 await page.setViewportSize(devices['iPhone 13 Pro'].viewport);
 await page.waitForTimeout(120);
 
-// --- The kicker, on its own clean routine ---------------------------------
+// --- The rehearsal readout, the clock icon's one job ----------------------
 //
-// The PIN is a four-digit number entered first; the date of birth after it is
-// month-and-day, three or four digits. The clock icon is the control:
-// double-tap shows or hides the PIN, a long press — and only a long press, not
-// AC — forgets it, and a single tap does neither. The helpers are defined at the
-// top of the file. A self-contained run: clear whatever PIN is held, then start.
-await longPressClock();
+// Double-tap the clock to show or hide it; a single tap does nothing, so a
+// stray corner touch never flashes it up in front of the room. While a half is
+// armed it carries the forced taps — what the spectator is about to tap — which
+// is the performer's alone. The helpers are defined at the top of the file.
 await page.click('.key:text-is("AC")');
-await type('4729'); // PIN, four digits
-await tap('+');
-await type('305'); // date of birth, 5 March — month and day, three digits here
-await tap('+');
-await type('88');
-await tap('=');
 
-check('the PIN readout starts hidden', await readoutHidden());
+check('the rehearsal readout starts hidden', await readoutHidden());
 
-// A single tap does nothing — not show, not hide. Stray corner touches are inert.
+// A single tap does nothing — not show, not hide.
 await tapClockOnce();
-check('a single tap neither shows nor hides the readout', await readoutHidden());
+check('a single tap neither shows nor hides it', await readoutHidden());
 
-// Double-tap shows it.
+// Double-tap turns it on. With nothing armed there is nothing to rehearse, so
+// it stays off screen until a half goes live.
 await doubleTapClock();
+check('on, but with nothing armed, it stays empty', await readoutHidden());
+
+// Build an opening and arm the multiply: now the crib has something to say, and
+// because the readout is already on it appears the instant the half is armed.
+await type('305');
+await tap('+');
+await type('4827');
+await tap('=');
+check('holding the multiply arms it', (await holdKey('×')) === '×');
 check(
-  'a double-tap reveals the kept PIN, exactly as entered',
-  !(await readoutHidden()) && (await readoutText()).includes('PIN 4729'),
+  'armed, the readout shows the forced-tap crib',
+  !(await readoutHidden()) && /taps/.test(await readoutText()),
   `hidden ${await readoutHidden()}, text "${await readoutText()}"`,
 );
-check(
-  'and it is the PIN, not the date or the total it was folded into',
-  !(await readoutText()).includes('305') && !(await readoutText()).includes('5,122'),
-  await readoutText(),
-);
 
-// The requirement: AC resets the calculation but must NOT forget the PIN. Only a
-// long press does. An accidental AC, or a restart mid-routine, keeps the kicker.
+// Take the phone back to release the overlay, then clear down for the shot.
+await tapBlind(6);
+await takeBack();
 await page.click('.key:text-is("AC")');
-check('AC resets the display', (await shown()) === '0', await shown());
-check(
-  'but AC does NOT forget the PIN',
-  (await readoutText()).includes('PIN 4729'),
-  await readoutText(),
-);
-
-// Double-tap again hides it.
-await doubleTapClock();
-check('a double-tap hides it again', await readoutHidden());
-
-// Long press — and only a long press — forgets the PIN. Show it first so the
-// bar visibly vanishes, which is the confirmation it is gone.
-await doubleTapClock();
-await longPressClock();
-check(
-  'a long press forgets the PIN, and the bar vanishes',
-  !(await readoutText()).includes('PIN') && (await readoutHidden()),
-  `text "${await readoutText()}", hidden ${await readoutHidden()}`,
-);
-
-// Clearing re-arms capture: the next routine's first number is the new PIN.
-await page.click('.key:text-is("AC")');
-await type('1234');
-await tap('+');
-await type('56');
-await tap('=');
-await doubleTapClock();
-check(
-  'after a long-press wipe, the next first number becomes the new PIN',
-  (await readoutText()).includes('PIN 1234') && !(await readoutText()).includes('4729'),
-  await readoutText(),
-);
-
-// The guarantee asked for, stated three ways: nothing but a long press clears.
-await tapClockOnce();
-check(
-  'a single tap does not clear the PIN',
-  (await readoutText()).includes('PIN 1234'),
-  await readoutText(),
-);
-await doubleTapClock();
-check(
-  'a double-tap toggles, it never clears',
-  (await readoutText()).includes('PIN 1234'),
-  await readoutText(),
-);
-await page.click('.key:text-is("AC")');
-check(
-  'and AC does not clear it either',
-  (await readoutText()).includes('PIN 1234'),
-  await readoutText(),
-);
-
-// Leave the prop clean for the end-of-run screenshot.
-await longPressClock();
 
 check('no page errors', errors.length === 0, errors[0]);
 
