@@ -423,6 +423,118 @@
         font-size: 0.74rem;
         margin: 0.9rem 0 0;
       }
+
+      /* --- Settings ---------------------------------------------------------
+       *
+       * A plausible calculator settings page, and the performer's control room.
+       * Opaque and full-screen: opening it genuinely leaves the calculator
+       * behind, which is what was asked for and is right anyway — nothing of the
+       * routine's surface shows while you are choosing the method. Styled as the
+       * phone's own grouped settings list so it reads as part of the disguise.
+       */
+      #settings {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: #000;
+        padding: max(0.6rem, env(safe-area-inset-top)) 0 max(1rem, env(safe-area-inset-bottom));
+        overflow-y: auto;
+      }
+
+      #settings[hidden] {
+        display: none;
+      }
+
+      .settings-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.4rem 1.1rem 0.8rem;
+      }
+
+      .settings-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+      }
+
+      #settings-done {
+        background: none;
+        border: none;
+        color: var(--orange);
+        font-size: 1.05rem;
+        font-weight: 500;
+        padding: 0.3rem 0.2rem;
+      }
+
+      .settings-group-label {
+        color: #8e8e93;
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.8rem 1.4rem 0.4rem;
+      }
+
+      .settings-group {
+        background: var(--chrome);
+        border-radius: 0.8rem;
+        margin: 0 1rem;
+        overflow: hidden;
+      }
+
+      .settings-row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding: 0.85rem 1.1rem;
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 1rem;
+        text-align: left;
+      }
+
+      .settings-row[hidden] {
+        display: none;
+      }
+
+      .settings-row + .settings-row {
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .settings-row .check {
+        color: var(--orange);
+        font-size: 1.1rem;
+        opacity: 0;
+      }
+
+      .settings-row.selected .check {
+        opacity: 1;
+      }
+
+      #forced-number {
+        flex: 1;
+        min-width: 0;
+        background: none;
+        border: none;
+        color: var(--orange);
+        font-size: 1rem;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      #forced-number::placeholder {
+        color: #6b6b6b;
+      }
+
+      #settings .settings-note {
+        color: #8e8e93;
+        font-size: 0.78rem;
+        line-height: 1.45;
+        padding: 0.9rem 1.4rem 0;
+        margin: 0;
+      }
     </style>
   </head>
 
@@ -543,25 +655,30 @@
           last spectator taps.
         </li>
         <li>
-          Take it back, <b>press and hold</b> to release, then <b>=</b>. That is the date and the
-          time — <b>the minute about to arrive</b>, not the one showing.
+          Take it back, <b>press and hold</b> to release, then <b>=</b>. That is the reveal — the
+          date and the time (<b>the minute about to arrive</b>), or the number you set in settings.
         </li>
       </ol>
       <p>
-        <b>The opening must stay under the clock.</b> A month-and-day date and a few ordinary
-        numbers add to a few thousand — far under the time, so the × always lights. The one thing
-        that overshoots is a date of birth <i>with the year</i>: eight digits is already past the
-        clock. Keep the date to month and day. If × will not go white, the opening was too big: the
-        readout says so.
+        <b>Choose the method in settings:</b> double-tap the clock icon, top left.
+        <b>Date &amp; time</b> lands on today's date and the minute about to arrive.
+        <b>Force a number</b> lands on exactly the number you type there.
+      </p>
+      <p>
+        <b>The opening must stay under the target.</b> A month-and-day date and a few ordinary
+        numbers add to a few thousand — far under the clock, so the × always lights. Forcing a
+        number, keep it above the opening the same way. The one thing that overshoots the clock is a
+        date of birth <i>with the year</i>: eight digits is already past it. If × will not go white,
+        the opening was too big: the readout says so.
       </p>
       <p>
         Turn the phone sideways for the reveal — the full number and the whole sum sit at readable
         size in landscape. Rotating changes nothing about the arithmetic and is safe at any point.
       </p>
       <p>
-        <b>Double-tap the clock icon, top left,</b> to show or hide the rehearsal readout: what the
-        spectator is about to tap while a half is armed. A single tap does nothing, so it never
-        flashes up in front of the room. Tap anywhere to close this card.
+        <b>Double-tap the clock icon, top left,</b> to open settings — the method, and a switch for
+        the rehearsal readout (what the spectator is about to tap while a half is armed). A single
+        tap does nothing. Tap anywhere to close this card.
       </p>
       <!--
         Which build is actually on the phone.
@@ -570,7 +687,52 @@
         being a judgement call about what the screen looks like. Bump it with any
         change worth shipping, alongside CACHE in sw.js.
       -->
-      <p id="build">Build 14 · 22 Dec</p>
+      <p id="build">Build 15 · 22 Dec</p>
+    </div>
+
+    <div id="settings" hidden>
+      <div class="settings-bar">
+        <span class="settings-title">Settings</span>
+        <button id="settings-done" type="button">Done</button>
+      </div>
+
+      <div class="settings-group-label">Reveal</div>
+      <div class="settings-group">
+        <button class="settings-row" data-method="clock" type="button">
+          <span>Date &amp; time</span>
+          <span class="check" aria-hidden="true">✓</span>
+        </button>
+        <button class="settings-row" data-method="number" type="button">
+          <span>Force a number</span>
+          <span class="check" aria-hidden="true">✓</span>
+        </button>
+        <div class="settings-row" id="number-row" hidden>
+          <span>Number</span>
+          <input
+            id="forced-number"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="tap to set"
+            aria-label="Number to force"
+          />
+        </div>
+      </div>
+
+      <div class="settings-group-label">Rehearsal</div>
+      <div class="settings-group">
+        <button class="settings-row" id="readout-row" type="button">
+          <span>Show forced taps</span>
+          <span class="check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+
+      <p class="settings-note">
+        <b>Date &amp; time</b> lands on today's date and the minute about to arrive.
+        <b>Force a number</b> lands on exactly the number you set — keep it above the opening sum so
+        the multiply can arm. The method resets to Date &amp; time whenever the app is launched
+        fresh.
+      </p>
     </div>
 
     <script>
@@ -582,6 +744,11 @@
       // third taps a phone she cannot see. The total is today's date and the
       // time on the clock — and every calculator in the room agrees, because
       // the arithmetic is real.
+      //
+      // The target T is whatever settings says: the clock (date and the minute
+      // about to arrive), or a fixed number the performer forced. The force
+      // below only ever sees T, so the two methods share every line of it —
+      // `currentTarget()` is the only place that knows which one is live.
       //
       // Why it needs two blind numbers rather than one. You need
       //
@@ -649,6 +816,21 @@
       }
 
       /**
+       * What the force has to land on, by the method chosen in settings.
+       *
+       * The whole trick is target-agnostic: `solve()` only ever sees a number to
+       * hit, and the two blind halves hit it. So switching between the clock and
+       * a fixed forced number is nothing more than switching what this returns —
+       * no other code knows or cares where the target came from. Returns null in
+       * 'number' mode until a number is set, which `arm()` reports rather than
+       * arming against nothing.
+       */
+      function currentTarget() {
+        if (method === 'number') return forcedNumber;
+        return stamp();
+      }
+
+      /**
        * The two blind numbers.
        *
        * The honest version is plain division with remainder: C is how many whole
@@ -701,8 +883,16 @@
       /** Which operator key is lit: '×' for the multiplier, '+' for the addend. */
       let armedKey = null;
       let showRehearsal = false;
-      /** The forced-tap crib, or an overshoot note — shown in the clock readout. */
+      /** The forced-tap crib, or an overshoot note — shown in the rehearsal readout. */
       let cribLine = '';
+      /**
+       * What the reveal lands on, chosen in settings. 'clock' is the date and the
+       * minute about to arrive; 'number' is a fixed target the performer sets.
+       * Both run the identical two-blind-number force — only the target differs.
+       */
+      let method = 'clock';
+      /** The fixed target when method === 'number'; null until one is set. */
+      let forcedNumber = null;
 
       const format = (value) => {
         if (!Number.isFinite(value)) return 'Error';
@@ -877,14 +1067,20 @@
          * anyway, and the expression on screen is exactly what gets evaluated.
          */
         const sum = evaluate(tokens.slice(0, -1));
-        const target = stamp();
+        const target = currentTarget();
+        // 'number' mode with nothing set yet: say so rather than arm against null.
+        if (!Number.isInteger(target) || target < 1) {
+          cribLine = 'No number set — choose one in settings';
+          render();
+          return;
+        }
         const answer = solve(sum, target);
         if (answer === null) {
-          // The opening ran past the clock, so no multiplier lands on it. The
+          // The opening ran past the target, so no multiplier lands on it. The
           // key stays dark rather than lighting, and the readout says why — the
           // one way a longer opening (a date, a fistful of free numbers) can
-          // fail is simply adding up to more than the time. Keep the numbers,
-          // or the date, month-and-day: the opening has to stay under the clock.
+          // fail is simply adding up to more than the target. Keep the opening
+          // under it: under the clock, or under the forced number you set.
           cribLine = sum > target ? `${sum} is past ${target} — opening too big` : '';
           render();
           return;
@@ -911,11 +1107,12 @@
         if (tokens[tokens.length - 1] !== '+') return;
 
         const running = evaluate(tokens.slice(0, -1));
-        // Read once. Two calls can straddle the turn of a minute, which would
-        // arm one number and print another on the rehearsal line — a
+        // Read once. In clock mode two calls can straddle the turn of a minute,
+        // which would arm one number and print another on the rehearsal line — a
         // disagreement that only shows up when you are checking the thing you
         // rehearse with.
-        const target = stamp();
+        const target = currentTarget();
+        if (!Number.isInteger(target) || target < 1) return;
         const gap = target - running;
         // Negative means the product already overshot the clock, which only
         // happens if the first half was armed against a different sum. Better a
@@ -1104,25 +1301,79 @@
       }
 
       /*
-       * The clock icon, the performer's secret control: double-tap to show or
-       * hide the rehearsal readout — what the spectator in front of you is about
-       * to tap while a half is armed. A single tap does nothing, so a stray touch
-       * in the corner never flashes the forced taps to the room; revealing them
-       * takes a deliberate double-tap, which nobody makes by accident.
+       * The clock icon, the performer's secret control: double-tap to open
+       * settings — where you choose what the reveal lands on, and whether the
+       * rehearsal readout shows. A single tap does nothing, so a stray touch in
+       * the corner never leaves the calculator; opening settings takes a
+       * deliberate double-tap, which nobody makes by accident and which is never
+       * in front of an audience, because you set the method before the show.
        */
       const DOUBLE_TAP = 300;
       let lastTap = 0;
       const history = document.getElementById('history');
       history.addEventListener('pointerup', () => {
-        // Two quick taps inside the window make a double-tap: toggle the readout.
+        // Two quick taps inside the window make a double-tap: open settings.
         const now = Date.now();
         if (now - lastTap < DOUBLE_TAP) {
-          showRehearsal = !showRehearsal;
-          render();
+          openSettings();
           lastTap = 0;
         } else {
           lastTap = now;
         }
+      });
+
+      /*
+       * Settings: the method, and the rehearsal switch.
+       *
+       * Opening it is the whole of "leave the calculator, be on the settings
+       * screen" — the overlay is opaque and full-screen, so the calculator is
+       * genuinely gone while it is up. Everything here is in memory: the method
+       * resets to the clock on a fresh launch, which is the safe default to land
+       * back on.
+       */
+      const settingsEl = document.getElementById('settings');
+      const numberRow = document.getElementById('number-row');
+      const forcedInput = document.getElementById('forced-number');
+      const readoutRow = document.getElementById('readout-row');
+
+      function renderSettings() {
+        for (const row of settingsEl.querySelectorAll('[data-method]')) {
+          row.classList.toggle('selected', row.dataset.method === method);
+        }
+        // The number field only belongs to the forced-number method.
+        numberRow.hidden = method !== 'number';
+        readoutRow.classList.toggle('selected', showRehearsal);
+        forcedInput.value = forcedNumber === null ? '' : String(forcedNumber);
+      }
+
+      function openSettings() {
+        renderSettings();
+        settingsEl.hidden = false;
+      }
+
+      for (const row of settingsEl.querySelectorAll('[data-method]')) {
+        row.addEventListener('click', () => {
+          method = row.dataset.method;
+          renderSettings();
+        });
+      }
+
+      readoutRow.addEventListener('click', () => {
+        showRehearsal = !showRehearsal;
+        renderSettings();
+        render();
+      });
+
+      // Digits only — a calculator cannot force a fraction or a sign, and the
+      // reveal has to read as a plain number the room can check at a glance.
+      forcedInput.addEventListener('input', () => {
+        const digits = forcedInput.value.replace(/[^0-9]/g, '');
+        forcedInput.value = digits;
+        forcedNumber = digits === '' ? null : Number(digits);
+      });
+
+      document.getElementById('settings-done').addEventListener('click', () => {
+        settingsEl.hidden = true;
       });
 
       // The crib: hold the keypad icon. Same reasoning as the rehearsal readout

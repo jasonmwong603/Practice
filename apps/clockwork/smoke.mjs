@@ -77,9 +77,9 @@ const type = async (text) => {
 };
 const shown = () => page.textContent('#entry');
 
-// --- The clock icon, the performer's rehearsal control --------------------
-// Double-tap shows or hides the rehearsal readout; a single tap does nothing.
-// Defined up here so the readout checks at the end of the run can reach them.
+// --- The clock icon, the performer's settings control ---------------------
+// Double-tap opens settings (the method, and the rehearsal switch); a single tap
+// does nothing. Defined up here so the settings checks at the end can reach them.
 const clockBox = () => page.locator('#history').boundingBox();
 const tapClockOnce = async () => {
   const c = await clockBox();
@@ -96,6 +96,7 @@ const doubleTapClock = async () => {
   await page.waitForTimeout(90); // the two taps, inside the 300ms window
   await tapClockOnce();
 };
+const settingsHidden = () => page.evaluate(() => document.getElementById('settings').hidden);
 // The readout element always carries the text; `hidden` says whether it is on
 // screen.
 const readoutText = () => page.evaluate(() => document.getElementById('rehearsal').textContent);
@@ -552,42 +553,81 @@ check(
 await page.setViewportSize(devices['iPhone 13 Pro'].viewport);
 await page.waitForTimeout(120);
 
-// --- The rehearsal readout, the clock icon's one job ----------------------
+// --- Settings: the method, and the rehearsal switch -----------------------
 //
-// Double-tap the clock to show or hide it; a single tap does nothing, so a
-// stray corner touch never flashes it up in front of the room. While a half is
-// armed it carries the forced taps — what the spectator is about to tap — which
-// is the performer's alone. The helpers are defined at the top of the file.
+// Double-tap the clock opens settings; a single tap does nothing, so a stray
+// corner touch never leaves the calculator. There you pick the reveal — the
+// clock, or a number you force — and switch the rehearsal readout on.
 await page.click('.key:text-is("AC")');
 
-check('the rehearsal readout starts hidden', await readoutHidden());
+check('the calculator is showing, settings is not', await settingsHidden());
 
-// A single tap does nothing — not show, not hide.
+// A single tap on the clock does nothing.
 await tapClockOnce();
-check('a single tap neither shows nor hides it', await readoutHidden());
+check('a single tap does not open settings', await settingsHidden());
 
-// Double-tap turns it on. With nothing armed there is nothing to rehearse, so
-// it stays off screen until a half goes live.
+// A double-tap leaves the calculator for the settings screen.
 await doubleTapClock();
-check('on, but with nothing armed, it stays empty', await readoutHidden());
+check('a double-tap opens settings', !(await settingsHidden()));
+check(
+  'date & time is the default method',
+  await page.evaluate(() =>
+    document.querySelector('[data-method="clock"]').classList.contains('selected'),
+  ),
+);
 
-// Build an opening and arm the multiply: now the crib has something to say, and
-// because the readout is already on it appears the instant the half is armed.
+// Turn the rehearsal readout on from settings (it used to live on the clock).
+await page.click('#readout-row');
+check(
+  'the rehearsal switch turns on',
+  await page.evaluate(() => document.getElementById('readout-row').classList.contains('selected')),
+);
+
+// Choose force-a-number and set a target comfortably above any opening.
+const FORCED = 12345678;
+await page.click('[data-method="number"]');
+check(
+  'the number field appears when forcing a number',
+  !(await page.evaluate(() => document.getElementById('number-row').hidden)),
+);
+await page.fill('#forced-number', String(FORCED));
+await page.click('#settings-done');
+check('Done returns to the calculator', await settingsHidden());
+
+// --- Perform, and land on the forced number, not the clock ----------------
+await page.click('.key:text-is("AC")');
 await type('305');
 await tap('+');
 await type('4827');
 await tap('=');
+
 check('holding the multiply arms it', (await holdKey('×')) === '×');
 check(
-  'armed, the readout shows the forced-tap crib',
+  'the rehearsal readout shows the forced taps',
   !(await readoutHidden()) && /taps/.test(await readoutText()),
   `hidden ${await readoutHidden()}, text "${await readoutText()}"`,
 );
-
-// Take the phone back to release the overlay, then clear down for the shot.
-await tapBlind(6);
+await tapBlind(20);
 await takeBack();
-await page.click('.key:text-is("AC")');
+await tap('=');
+const forcedProduct = Number((await shown()).replace(/,/g, ''));
+check('the middle reveal is a real product', forcedProduct > 0, String(forcedProduct));
+
+check('holding the plus arms the second half', (await holdKey('+')) === '+');
+await tapBlind(20);
+await takeBack();
+await tap('=');
+const forcedTotal = Number((await shown()).replace(/,/g, ''));
+check(
+  'the routine lands on exactly the forced number, not the clock',
+  forcedTotal === FORCED,
+  `${forcedTotal} vs ${FORCED}`,
+);
+
+// Put the method back to date & time, the safe default, for a clean end state.
+await doubleTapClock();
+await page.click('[data-method="clock"]');
+await page.click('#settings-done');
 
 check('no page errors', errors.length === 0, errors[0]);
 

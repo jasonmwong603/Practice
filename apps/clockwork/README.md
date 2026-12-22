@@ -15,6 +15,10 @@ because the arithmetic is genuine throughout.
 12,002,766 + ... = 12020221        the blind addend  →  12/02, 02:21
 ```
 
+The reveal is whatever you choose in **Settings** (double-tap the clock icon):
+today's date and time, or a **specific number you force**. Both run the identical
+routine — only the target differs — so nothing about the handling changes.
+
 ## Installing it on the phone
 
 Open **<https://play.keydate.ca/calc/>** in Safari, then **Share → Add to Home
@@ -54,6 +58,11 @@ with `CALCULATOR_SLUG` on the host; set it empty to stop serving it.
 
 ## The handling
 
+**Before the show, pick the method.** Double-tap the clock icon to open settings
+and choose **Date & time** or **Force a number** (and, in the latter, type the
+number). Default is date and time. Then come back to the calculator and perform —
+the steps are the same either way.
+
 1. **A few spectators call out any number** — a date of birth is a nice one to
    open on (month and day only: 5 March is `305`, 28 October `1028`), then ages,
    house numbers, anything. Type each, `+` between them, `=` on the last. Say the
@@ -70,11 +79,32 @@ with `CALCULATOR_SLUG` on the host; set it empty to stop serving it.
    that could be the trick.
 6. **Press and hold `+`** for half a second. It turns white the same way.
 7. **Phone face down again**, the last spectator taps.
-8. **Take it back, press and hold to release, then `=`.** The date and the time —
-   the minute about to arrive.
+8. **Take it back, press and hold to release, then `=`.** The reveal — the date
+   and the time (the minute about to arrive), or the number you forced.
 
-The screen reads the date and time, and the closing sum is above it for anyone
+The screen reads the target you set, and the closing sum is above it for anyone
 who wants to check.
+
+### Settings — choosing the method
+
+Double-tap the clock icon, top left. The calculator gives way to a settings
+page; a single tap does nothing, so you never land there by accident, and you
+only ever open it before a show. Two methods:
+
+- **Date & time** — the default. The reveal is today's date and the minute about
+  to arrive, as above.
+- **Force a number** — the reveal is a number you type in. Tap _Force a number_,
+  enter the target, and perform exactly as before; the blind taps land the total
+  on your number instead of the clock. Use it to predict a value, match a card, a
+  year, a page number — anything you can commit to beforehand.
+
+The one rule carries straight over: the opening sum has to stay **under the
+target**. Against the clock that is automatic; against a forced number, pick one
+comfortably above the few thousand the opening comes to. If the `×` will not go
+white, the opening was too big — the rehearsal readout says so.
+
+The method is in memory only: it **resets to Date & time on a fresh launch**,
+which is the safe default to come back to. Tap _Done_ to return to the keypad.
 
 ### The failsafe
 
@@ -123,20 +153,24 @@ rather than seven once. That is usually the better beat anyway.
 ### The one thing the opening must do
 
 The two blind numbers are unconstrained, but the **opening sum is not**: the multiplier
-is how many whole sums fit inside the clock, so if the opening already adds up to more
-than the clock, there is no whole multiplier and the `×` will not arm. You will see it —
-the key stays dark instead of going white, and the clock readout says the total is past
-the time.
+is how many whole sums fit inside the target, so if the opening already adds up to more
+than the target, there is no whole multiplier and the `×` will not arm. You will see it —
+the key stays dark instead of going white, and the rehearsal readout says the total is past
+the target.
 
-In practice this never bites, because the opening is small by construction. A month-and-day
-date of birth and four four-digit free numbers, all at their largest, come to `41,227` —
-and the smallest clock of the year, the first minute of January, is `1,010,001`. The opening
-cannot reach it. `check.mjs` proves this by ceiling rather than by sampling, which is the
-difference between "has not overshot yet" and "cannot".
+Against the clock this never bites, because the opening is small by construction. A
+month-and-day date of birth and four four-digit free numbers, all at their largest, come to
+`41,227` — and the smallest clock of the year, the first minute of January, is `1,010,001`.
+The opening cannot reach it. `check.mjs` proves this by ceiling rather than by sampling,
+which is the difference between "has not overshot yet" and "cannot".
 
-The one way to break it is a **full date of birth with the year**: eight digits is
-`~12 million`, past the clock on its own. That is why the date is month-and-day only. Keep
-the free numbers ordinary — four digits or so — and there is nothing to watch.
+The one way to break it against the clock is a **full date of birth with the year**: eight
+digits is `~12 million`, past the clock on its own. That is why the date is month-and-day
+only. Keep the free numbers ordinary — four digits or so — and there is nothing to watch.
+
+When you **force a number** instead, the target is whatever you set, so the rule is yours to
+keep: pick a number above the opening. A few thousand covers an ordinary opening with room
+to spare; if you want a small target, keep the opening smaller still.
 
 ### Why the second half is `+` and not another `×`
 
@@ -213,14 +247,13 @@ not on stage.
 
 ### Rehearsing
 
-Double-tap the clock icon, top left. The readout carries the one thing the
-performer needs and the audience never should: while a half is armed, what the
-spectator in front of you is about to tap and how many taps it needs. Turn it on
-before you arm — with nothing armed there is nothing to show, so it stays off
-screen until the `×` or `+` goes live, and then updates for each half. A single
-tap does nothing, so it never flashes up by accident; double-tap once more to
-hide it. Do this before you ever perform it — not because the maths fails, but so
-you believe it.
+In settings (double-tap the clock icon) turn on **Show forced taps**. Back on the
+calculator, a thin readout along the bottom carries the one thing the performer
+needs and the audience never should: while a half is armed, what the spectator in
+front of you is about to tap and how many taps it needs. With nothing armed there
+is nothing to show, so it stays off screen until the `×` or `+` goes live, and
+then updates for each half. Leave it off for a real performance. Rehearse with it
+on before you ever perform — not because the maths fails, but so you believe it.
 
 ## Why they tap more than three times
 

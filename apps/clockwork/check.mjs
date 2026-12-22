@@ -149,6 +149,33 @@ const openingCeiling = 1231 + 4 * 9999;
 let minTarget = Infinity;
 for (let m = 0; m < 12; m += 1) minTarget = Math.min(minTarget, stamp(new Date(2026, m, 1, 0, 0)));
 
+/*
+ * The forced-number method: the target is no longer a clock but any number the
+ * performer sets. solve() only ever sees the target, so this is the same proof
+ * as the clock — run here across arbitrary targets to show it, and to pin the
+ * one rule the performer owns: the target must be above the opening sum, or the
+ * multiplier would be zero and the × would not arm (solve returns null, the app
+ * says so, nothing lands wrong).
+ */
+let forcedChecked = 0;
+let forcedExact = 0;
+let forcedUnarmed = 0;
+for (let trial = 0; trial < 20000; trial += 1) {
+  // Targets from three digits to nine, the whole range a performer might force.
+  const target = 100 + Math.floor(Math.random() * 999_999_900);
+  const sum = 1 + Math.floor(Math.random() * 60000);
+  forcedChecked += 1;
+  const answer = solve(sum, target);
+  if (answer === null) {
+    // Expected exactly when the opening is not below the target.
+    if (sum < target) misses.push({ sum, target, reason: 'forced: no solution under target' });
+    else forcedUnarmed += 1;
+    continue;
+  }
+  if (sum * answer.c + answer.d === target) forcedExact += 1;
+  else misses.push({ sum, target, answer, reason: 'forced arithmetic wrong' });
+}
+
 console.log(`checked          ${checked}`);
 console.log(`arithmetic exact ${exact}  (${((exact / checked) * 100).toFixed(2)}%)`);
 const span = (list) => {
@@ -165,6 +192,10 @@ console.log(
 console.log(
   `opening ceiling  ${openingCeiling.toLocaleString()} vs smallest clock ${minTarget.toLocaleString()}` +
     ` — ${openingCeiling <= minTarget ? 'never overshoots' : 'CAN OVERSHOOT'}`,
+);
+console.log(
+  `forced number    ${forcedExact}/${forcedChecked} exact, ${forcedUnarmed} unarmed` +
+    ` (opening not under target — × stays dark, as it should)`,
 );
 if (misses.length > 0) {
   console.log(`\nmisses (${misses.length}), first few:`);
