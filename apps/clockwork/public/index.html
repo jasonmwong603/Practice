@@ -354,33 +354,13 @@
         }
       }
 
-      /* Rehearsal readout. Shown only while a half is armed. */
-      #rehearsal {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        padding: 0.4rem 0.6rem;
-        background: rgba(255, 159, 10, 0.12);
-        color: var(--orange);
-        font-size: 0.7rem;
-        font-family: ui-monospace, monospace;
-        z-index: 60;
-        pointer-events: none;
-      }
-
-      #rehearsal[hidden] {
-        display: none;
-      }
-
       /*
        * The crib: the handling, on the prop itself.
        *
-       * Behind a deliberate hold on the keypad icon, for the same reason the
-       * rehearsal readout is — anything that can appear on this screen by
-       * accident is a liability. Worth having on the phone rather than only in a
-       * file on a laptop, because the one moment you want reminding of the moves
-       * is five minutes before you do it.
+       * Behind a deliberate hold on the keypad icon, because anything that can
+       * appear on this screen by accident is a liability. Worth having on the
+       * phone rather than only in a file on a laptop, because the one moment you
+       * want reminding of the moves is five minutes before you do it.
        */
       #crib {
         position: fixed;
@@ -637,7 +617,6 @@
     </div>
 
     <div id="blind" hidden></div>
-    <div id="rehearsal" hidden></div>
 
     <div id="crib" hidden>
       <h2>Handling</h2>
@@ -678,7 +657,7 @@
         numbers add to a few thousand — far under the clock, so the × always lights. Forcing a
         number, keep it above the opening the same way. The one thing that overshoots the clock is a
         date of birth <i>with the year</i>: eight digits is already past it. If × will not go white,
-        the opening was too big: the readout says so.
+        the opening was too big — nothing arms, so just clear and keep it smaller.
       </p>
       <p>
         Turn the phone sideways for the reveal — the full number and the whole sum sit at readable
@@ -688,11 +667,6 @@
         <b>Double-tap the clock icon, top left,</b> to open settings and choose the method. A single
         tap does nothing. Tap anywhere to close this card.
       </p>
-      <p>
-        While a half is armed the bottom of the screen shows the <b>forced taps</b> — what the
-        spectator is about to tap, for rehearsal. It comes up with the <b>×</b> or <b>+</b> hold and
-        clears when the taps are released; the phone is face down by then in performance.
-      </p>
       <!--
         Which build is actually on the phone.
 
@@ -700,7 +674,7 @@
         being a judgement call about what the screen looks like. Bump it with any
         change worth shipping, alongside CACHE in sw.js.
       -->
-      <p id="build">Build 17 · 22 Dec</p>
+      <p id="build">Build 18 · 24 Dec</p>
     </div>
 
     <div id="settings" hidden>
@@ -874,7 +848,6 @@
       const entryEl = document.getElementById('entry');
       const expressionEl = document.getElementById('expression');
       const blindEl = document.getElementById('blind');
-      const rehearsalEl = document.getElementById('rehearsal');
 
       /** Completed terms: numbers and operators, evaluated on `=`. */
       let tokens = [];
@@ -888,13 +861,6 @@
       let armed = false;
       /** Which operator key is lit: '×' for the multiplier, '+' for the addend. */
       let armedKey = null;
-      /**
-       * The forced-tap crib, or an overshoot note. Shown in the readout whenever
-       * it is non-empty — which is while a half is armed (set by the `×`/`+` long
-       * hold) and cleared the moment the taps are released. No separate switch: a
-       * half armed is a half to rehearse, and the phone is face down by then.
-       */
-      let cribLine = '';
       /**
        * What the reveal lands on, chosen in settings. 'clock' is the date and the
        * minute about to arrive; 'number' is a fixed target the performer sets.
@@ -948,25 +914,6 @@
         for (const button of document.querySelectorAll('.key.operator')) {
           button.classList.toggle('armed', armed && button.dataset.key === armedKey);
         }
-
-        const line = readout();
-        rehearsalEl.textContent = line;
-        // Shown whenever there is something to say, which is while a half is
-        // armed; absent otherwise, so the bar comes up with the `×`/`+` hold and
-        // goes the moment the taps are released.
-        rehearsalEl.hidden = line === '';
-      }
-
-      /**
-       * What the readout says while a half is armed.
-       *
-       * The forced-tap crib: what the spectator in front of you is about to tap,
-       * and how many taps it needs. Set by the `×`/`+` long hold that arms each
-       * half, cleared on release. Empty between halves — there is nothing to
-       * rehearse then.
-       */
-      function readout() {
-        return cribLine;
       }
 
       /** Evaluates the token list, multiplication and division first. */
@@ -1048,12 +995,11 @@
        */
 
       /** Lights an operator and starts intercepting taps for `digits`. */
-      function armWith(digits, key, crib) {
+      function armWith(digits, key) {
         blindDigits = [...String(digits)];
         armed = true;
         armedKey = key;
         blindEl.hidden = false;
-        cribLine = `${crib}  ·  ${blindDigits.length} taps`;
         render();
       }
 
@@ -1079,29 +1025,22 @@
          */
         const sum = evaluate(tokens.slice(0, -1));
         const target = currentTarget();
-        // 'number' mode with nothing set yet: say so rather than arm against null.
-        if (!Number.isInteger(target) || target < 1) {
-          cribLine = 'No number set — choose one in settings';
-          render();
-          return;
-        }
+        // 'number' mode with nothing set yet: arm against nothing, so don't. The
+        // key stays dark, which is the signal to go set a number in settings.
+        if (!Number.isInteger(target) || target < 1) return;
         const answer = solve(sum, target);
-        if (answer === null) {
-          // The opening ran past the target, so no multiplier lands on it. The
-          // key stays dark rather than lighting, and the readout says why — the
-          // one way a longer opening (a date, a fistful of free numbers) can
-          // fail is simply adding up to more than the target. Keep the opening
-          // under it: under the clock, or under the forced number you set.
-          cribLine = sum > target ? `${sum} is past ${target} — opening too big` : '';
-          render();
-          return;
-        }
+        // The opening ran past the target, so no whole multiplier lands on it:
+        // leave the key dark rather than arm against an impossible target. The one
+        // way a longer opening (a date, a fistful of free numbers) can fail is
+        // adding up to more than the target, so keep it under — under the clock,
+        // or under the forced number you set.
+        if (answer === null) return;
 
         tokens = [sum, '×'];
         entry = String(sum);
         settled = true;
 
-        armWith(answer.c, '×', `${sum} × ${answer.c}, then + ${answer.d}`);
+        armWith(answer.c, '×');
       }
 
       /**
@@ -1119,9 +1058,7 @@
 
         const running = evaluate(tokens.slice(0, -1));
         // Read once. In clock mode two calls can straddle the turn of a minute,
-        // which would arm one number and print another on the rehearsal line — a
-        // disagreement that only shows up when you are checking the thing you
-        // rehearse with.
+        // which would arm one number while another was computed.
         const target = currentTarget();
         if (!Number.isInteger(target) || target < 1) return;
         const gap = target - running;
@@ -1134,7 +1071,7 @@
         entry = String(running);
         settled = true;
 
-        armWith(gap, '+', `${running} + ${gap} = ${target}`);
+        armWith(gap, '+');
       }
 
       /** Abandons her number unfinished. Only AC does this. */
@@ -1142,9 +1079,6 @@
         blindDigits = [];
         armed = false;
         armedKey = null;
-        // The crib is spent once the taps are done; clearing it empties the
-        // rehearsal readout, since there is nothing left to rehearse.
-        cribLine = '';
         blindEl.hidden = true;
         render();
       }
@@ -1382,8 +1316,8 @@
         settingsEl.hidden = true;
       });
 
-      // The crib: hold the keypad icon. Same reasoning as the rehearsal readout
-      // — reachable in the green room, impossible to summon by accident.
+      // The crib: hold the keypad icon — reachable in the green room, impossible
+      // to summon by accident.
       let cribTimer = 0;
       const cribEl = document.getElementById('crib');
       const mode = document.getElementById('mode');

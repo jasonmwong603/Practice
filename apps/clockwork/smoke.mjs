@@ -78,8 +78,8 @@ const type = async (text) => {
 const shown = () => page.textContent('#entry');
 
 // --- The clock icon, the performer's settings control ---------------------
-// Double-tap opens settings (the method, and the rehearsal switch); a single tap
-// does nothing. Defined up here so the settings checks at the end can reach them.
+// Double-tap opens settings (the method); a single tap does nothing. Defined up
+// here so the settings checks at the end of the run can reach them.
 const clockBox = () => page.locator('#history').boundingBox();
 const tapClockOnce = async () => {
   const c = await clockBox();
@@ -97,10 +97,6 @@ const doubleTapClock = async () => {
   await tapClockOnce();
 };
 const settingsHidden = () => page.evaluate(() => document.getElementById('settings').hidden);
-// The readout element always carries the text; `hidden` says whether it is on
-// screen.
-const readoutText = () => page.evaluate(() => document.getElementById('rehearsal').textContent);
-const readoutHidden = () => page.evaluate(() => document.getElementById('rehearsal').hidden);
 
 /**
  * The clock as the prop reads it.
@@ -594,18 +590,13 @@ await tap('+');
 await type('4827');
 await tap('=');
 
-// The readout is a bare rehearsal aid with no switch: empty until a half is
-// armed, up on the hold, gone on release.
-check('with nothing armed, the readout is hidden', await readoutHidden());
 check('holding the multiply arms it', (await holdKey('×')) === '×');
 check(
-  'arming shows the forced taps, no toggle needed',
-  !(await readoutHidden()) && /taps/.test(await readoutText()),
-  `hidden ${await readoutHidden()}, text "${await readoutText()}"`,
+  'nothing but the lit key shows while armed — no readout bar',
+  await page.evaluate(() => document.getElementById('rehearsal') === null),
 );
 await tapBlind(20);
 await takeBack();
-check('releasing clears the readout', await readoutHidden());
 await tap('=');
 const forcedProduct = Number((await shown()).replace(/,/g, ''));
 check('the middle reveal is a real product', forcedProduct > 0, String(forcedProduct));

@@ -101,7 +101,7 @@ only ever open it before a show. Two methods:
 The one rule carries straight over: the opening sum has to stay **under the
 target**. Against the clock that is automatic; against a forced number, pick one
 comfortably above the few thousand the opening comes to. If the `×` will not go
-white, the opening was too big — the rehearsal readout says so.
+white, the opening was too big — clear and keep it smaller.
 
 The method is in memory only: it **resets to Date & time on a fresh launch**,
 which is the safe default to come back to. Tap **Save** at the foot of the page
@@ -156,8 +156,7 @@ rather than seven once. That is usually the better beat anyway.
 The two blind numbers are unconstrained, but the **opening sum is not**: the multiplier
 is how many whole sums fit inside the target, so if the opening already adds up to more
 than the target, there is no whole multiplier and the `×` will not arm. You will see it —
-the key stays dark instead of going white, and the rehearsal readout says the total is past
-the target.
+the key stays dark instead of going white.
 
 Against the clock this never bites, because the opening is small by construction. A
 month-and-day date of birth and four four-digit free numbers, all at their largest, come to
@@ -242,20 +241,17 @@ the answer, and no shrinking to fit.
 Press and hold the **keypad icon, top right** for most of a second: the handling
 appears as a card. Tap anywhere to dismiss it.
 
-It is behind a hold for the same reason the rehearsal readout is — nothing that
-can appear on this screen by accident is worth having. Use it in the green room,
-not on stage.
+It is behind a hold because nothing that can appear on this screen by accident is
+worth having. Use it in the green room, not on stage.
 
 ### Rehearsing
 
-While a half is armed, a thin readout along the bottom carries the one thing the
-performer needs and the audience never should: what the spectator in front of you
-is about to tap and how many taps it needs. It comes up with the `×` or `+` hold
-that arms each half — no switch to remember — and clears the moment the taps are
-released, so with nothing armed there is nothing on screen. It updates for each
-half, so you see the multiplier, then later the addend. In performance the phone
-is face down through the taps, so the readout is yours alone; practise with it in
-view before you ever perform — not because the maths fails, but so you believe it.
+There is no on-screen aid — nothing the audience could ever glimpse. Rehearse by
+running the whole routine a few times: hold `×`, tap blind, take the phone back and
+`=`, then hold `+`, tap, take it back and `=`, and watch it land on the date and
+time (or your forced number). The maths is proven exact by `check.mjs` across a
+year of clock times and every number shape; rehearse until you believe it and the
+handling is smooth, not because it might miss.
 
 ## Why they tap more than three times
 
